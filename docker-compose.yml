@@ -1,9 +1,9 @@
 services:
-  appforge:
+  Apivolt:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: appforge_web
+    container_name: Apivolt_web
     ports:
       - "3000:3000"
       - "3100-3110:3100-3110"
