@@ -105,6 +105,15 @@ describe('ProjectStore', () => {
     await expect(store.get(bad)).rejects.toBeInstanceOf(ProjectError)
   })
 
+  it('saveConfig et restore sur un projet inexistant ne laissent aucun dossier', async () => {
+    const store = new ProjectStore(root, { readOnly: false })
+    await store.create('autre', spec, makeConfig('x'))
+    await expect(store.saveConfig('ghost', makeConfig('y'))).rejects.toBeInstanceOf(ProjectError)
+    await expect(store.restore('ghost', '2026-01-01T00-00-00.000Z.json')).rejects.toBeInstanceOf(ProjectError)
+    expect(await readdir(root)).toEqual(['autre'])
+    expect(await store.create('ghost', spec, makeConfig('z'))).toBe('ghost')
+  })
+
   it("list renvoie [] si le dossier n'existe pas", async () => {
     expect(await new ProjectStore(root, { readOnly: true }).list()).toEqual([])
   })

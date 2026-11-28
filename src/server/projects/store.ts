@@ -1,4 +1,4 @@
-import { copyFile, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { access, copyFile, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { parseConfig, type ApivoltConfig } from '../../shared/config-schema.js'
 import type { OpenApiDoc } from '../../shared/operations.js'
@@ -154,6 +154,12 @@ export class ProjectStore {
   /** Copie `apivolt.json` dans `history/` (horodatage ISO sans `:`) et ne garde que les 50 dernières. */
   private async archiveCurrent(dir: string): Promise<void> {
     const historyDir = path.join(dir, HISTORY_DIR)
+    // Le projet doit exister avant toute création de dossier (pas de projet fantôme).
+    try {
+      await access(path.join(dir, CONFIG_FILE))
+    } catch {
+      throw new ProjectError('Projet introuvable.')
+    }
     await mkdir(historyDir, { recursive: true })
     const existing = new Set(await readdir(historyDir))
     const stamp = new Date().toISOString().replaceAll(':', '-').slice(0, -1)
