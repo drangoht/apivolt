@@ -24,7 +24,19 @@ function zodMessages(error: z.ZodError): string[] {
   return error.issues.map((i) => `${i.path.join('.') || '(racine)'} : ${i.message}`)
 }
 
-/** Schéma puis cohérence avec la spec ; `null` si la config est valide. */
+/** `api` ou `auth` diffèrent : changement réservé à une action manuelle explicite. */
+function touchesSensitive(next: ApivoltConfig, current: ApivoltConfig | undefined): boolean {
+  if (current === undefined) return true
+  return !isDeepStrictEqual(next.api, current.api) || !isDeepStrictEqual(next.auth, current.auth)
+}
+
+const isManual = (c: Context) => c.req.header(MANUAL_HEADER) === '1'
+
+function manualRequired(c: Context) {
+  return jsonError(c, 400, `Modifier api ou auth demande une modification manuelle (en-tête ${MANUAL_HEADER}: 1).`)
+}
+
+/** Schéma puis cohérence avec la spec : `{ config }` si valide, sinon `{ problems }`. */
 function validateConfig(raw: unknown, spec: OpenApiDoc): { config: ApivoltConfig } | { problems: string[] } {
   const parsed = parseConfig(raw)
   if (!parsed.ok) return { problems: parsed.errors }
@@ -81,15 +93,7 @@ export function projectRoutes(store: ProjectStore, redact: Redact): Hono {
       if ('problems' in result) return invalidConfig(c, 'Configuration refusée', result.problems)
       const { config } = result
       // `api` et `auth` ne changent que sur une action manuelle explicite (jamais par une retouche du LLM).
-      const touchesSensitive =
-        !isDeepStrictEqual(config.api, current.config.api) || !isDeepStrictEqual(config.auth, current.config.auth)
-      if (touchesSensitive && c.req.header(MANUAL_HEADER) !== '1') {
-        return jsonError(
-          c,
-          400,
-          `Modifier api ou auth demande une modification manuelle (en-tête ${MANUAL_HEADER}: 1).`,
-        )
-      }
+      if (touchesSensitive(config, current.config) && !isManual(c)) return manualRequired(c)
       await store.saveConfig(id, config)
       return c.json({ ok: true })
     } catch (err) {
@@ -117,6 +121,15 @@ export function projectRoutes(store: ProjectStore, redact: Redact): Hono {
       const version = await store.readVersion(id, input.data.version)
       const result = validateConfig(version, spec)
       if ('problems' in result) return invalidConfig(c, 'Version incohérente avec la spec', result.problems)
+      // Une version de l'historique (ou un history/*.json d'un dossier partagé) ne doit pas changer d'hôte ou
+      // d'authentification en silence : même règle que PUT config. Config courante illisible : traitée comme différente.
+      let current: ApivoltConfig | undefined
+      try {
+        current = (await store.get(id)).config
+      } catch {
+        current = undefined
+      }
+      if (touchesSensitive(result.config, current) && !isManual(c)) return manualRequired(c)
       await store.restore(id, input.data.version)
       return c.json({ ok: true })
     } catch (err) {

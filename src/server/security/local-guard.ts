@@ -67,7 +67,8 @@ export function localGuard(token: string, opts: LocalGuardOptions): MiddlewareHa
       setCookie(c, TOKEN_COOKIE, token, { httpOnly: true, sameSite: 'Strict', path: '/' })
       url.searchParams.delete('token')
       // Redirection relative : le jeton quitte la barre d'adresse et l'historique.
-      const location = url.pathname + (url.searchParams.size > 0 ? `?${url.searchParams.toString()}` : '')
+      // `//evil.com/` serait une URL relative au protocole : un seul `/` en tête, toujours vers ce site.
+      const location = '/' + url.pathname.replace(/^\/+/, '') +(url.searchParams.size > 0 ? `?${url.searchParams.toString()}` : '')
       c.header('Cache-Control', 'no-store')
       return c.redirect(location, 302)
     }

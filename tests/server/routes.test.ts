@@ -227,6 +227,53 @@ describe('POST /api/projects/:id/restore', () => {
     expect((await getConfig(app, id)).pages.length).toBe(config.pages.length)
   })
 
+  it('refuse une version qui change api.baseUrl sans X-Apivolt-Manual (400), l’accepte avec', async () => {
+    const app = makeApp()
+    const id = await createPoke(app)
+    const config = await getConfig(app, id)
+    const version = '2026-01-01T00-00-00.000Z.json'
+    const other = { ...config, api: { ...config.api, baseUrl: 'https://evil.example.com' } }
+    await writeFile(path.join(tmp, id, 'history', version), JSON.stringify(other))
+
+    const refused = await call(app, 'POST', `/api/projects/${id}/restore`, { body: { version } })
+    expect(refused.status).toBe(400)
+    expect(((await refused.json()) as { error: string }).error).toMatch(/manuelle/)
+    expect((await getConfig(app, id)).api.baseUrl).toBe(config.api.baseUrl)
+
+    const ok = await call(app, 'POST', `/api/projects/${id}/restore`, {
+      body: { version },
+      headers: { 'x-apivolt-manual': '1' },
+    })
+    expect(ok.status).toBe(200)
+    expect((await getConfig(app, id)).api.baseUrl).toBe('https://evil.example.com')
+  })
+
+  it('refuse une version qui change auth sans X-Apivolt-Manual', async () => {
+    const app = makeApp()
+    const id = await createPoke(app)
+    const config = await getConfig(app, id)
+    const version = '2026-01-01T00-00-00.000Z.json'
+    await writeFile(path.join(tmp, id, 'history', version), JSON.stringify({ ...config, auth: { type: 'bearer' } }))
+    expect((await call(app, 'POST', `/api/projects/${id}/restore`, { body: { version } })).status).toBe(400)
+    expect((await getConfig(app, id)).auth).toEqual(config.auth)
+  })
+
+  it('apivolt.json courant cassé : restauration possible, mais seulement avec X-Apivolt-Manual', async () => {
+    const app = makeApp()
+    const id = await createPoke(app)
+    const config = await getConfig(app, id)
+    const version = '2026-01-01T00-00-00.000Z.json'
+    await writeFile(path.join(tmp, id, 'history', version), JSON.stringify(config))
+    await writeFile(path.join(tmp, id, 'apivolt.json'), '{"version":1}')
+    expect((await call(app, 'POST', `/api/projects/${id}/restore`, { body: { version } })).status).toBe(400)
+    const ok = await call(app, 'POST', `/api/projects/${id}/restore`, {
+      body: { version },
+      headers: { 'x-apivolt-manual': '1' },
+    })
+    expect(ok.status).toBe(200)
+    expect((await getConfig(app, id)).name).toBe('PokeAPI')
+  })
+
   it('refuse une version au nom invalide (400) ou absente (404)', async () => {
     const app = makeApp()
     const id = await createPoke(app)

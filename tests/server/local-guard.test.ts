@@ -60,6 +60,14 @@ describe('localGuard : jeton', () => {
     expect(res.headers.get('location')).toBe('/projets/poke')
   })
 
+  it('redirection toujours relative au site : //evil.com/?token= → Location: /evil.com/', async () => {
+    const app = new Hono()
+    app.use('*', localGuard(TOKEN, { port: PORT, inDocker: false }))
+    const res = await app.request(new Request(`http://${HOST}//evil.com/?token=${TOKEN}`, { headers: { host: HOST } }))
+    expect(res.status).toBe(302)
+    expect(res.headers.get('location')).toBe('/evil.com/')
+  })
+
   it('mauvais jeton dans ?token= : 401 et aucun cookie', async () => {
     const res = await call(makeApp(), '/?token=faux')
     expect(res.status).toBe(401)
