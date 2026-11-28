@@ -5,7 +5,7 @@ Guide pour Claude Code sur ce dépôt.
 ## Commandes
 
 ```bash
-npm run dev         # serveur Hono (127.0.0.1:8787) + Vite (5173, proxy /api) en parallèle
+npm run dev         # serveur Hono (127.0.0.1:8787 ou APIVOLT_PORT) + Vite (5173, proxy /api qui ajoute le jeton de dev)
 npm run build       # client -> dist/client, serveur + shared -> dist/server et dist/shared
 npm test            # Vitest (projets : node pour shared/server, jsdom pour client)
 npm run lint        # ESLint

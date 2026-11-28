@@ -88,13 +88,19 @@ export class ProjectStore {
     return summaries.sort((a, b) => a.id.localeCompare(b.id))
   }
 
+  /** Spec seule : utile quand `apivolt.json` est cassé (restauration d'une version). */
+  async getSpec(id: string): Promise<OpenApiDoc> {
+    const dir = this.dir(id)
+    return (await this.readJson(path.join(dir, SPEC_FILE), `${id}/${SPEC_FILE}`)) as OpenApiDoc
+  }
+
   async get(id: string): Promise<Project> {
     const dir = this.dir(id)
-    const spec = await this.readJson(path.join(dir, SPEC_FILE), `${id}/${SPEC_FILE}`)
+    const spec = await this.getSpec(id)
     const rawConfig = await this.readJson(path.join(dir, CONFIG_FILE), `${id}/${CONFIG_FILE}`)
     const parsed = parseConfig(rawConfig)
     if (!parsed.ok) throw new ProjectError(`${id}/${CONFIG_FILE} invalide : ${parsed.errors.join(' ; ')}`)
-    return { id, spec: spec as OpenApiDoc, config: parsed.config }
+    return { id, spec, config: parsed.config }
   }
 
   private async readJson(file: string, label: string): Promise<unknown> {
@@ -190,14 +196,21 @@ export class ProjectStore {
     }
   }
 
-  async restore(id: string, version: string): Promise<void> {
-    this.assertWritable()
+  /** Lit et valide (schéma seulement) une version de l'historique, sans rien écrire. */
+  async readVersion(id: string, version: string): Promise<ApivoltConfig> {
     const dir = this.dir(id)
     if (!VERSION_PATTERN.test(version)) throw new ProjectError(`Version invalide : "${version}".`)
     const content = await this.readJson(path.join(dir, HISTORY_DIR, version), `${id}/${HISTORY_DIR}/${version}`)
     const parsed = parseConfig(content)
     if (!parsed.ok) throw new ProjectError(`Version invalide : ${parsed.errors.join(' ; ')}`)
+    return parsed.config
+  }
+
+  async restore(id: string, version: string): Promise<void> {
+    this.assertWritable()
+    const dir = this.dir(id)
+    const config = await this.readVersion(id, version)
     await this.archiveCurrent(dir)
-    await writeFile(path.join(dir, CONFIG_FILE), JSON.stringify(parsed.config, null, 2))
+    await writeFile(path.join(dir, CONFIG_FILE), JSON.stringify(config, null, 2))
   }
 }

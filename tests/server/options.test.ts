@@ -1,0 +1,48 @@
+import { describe, expect, it } from 'vitest'
+import { loadOptions, OptionsError } from '../../src/server/options.js'
+
+describe('loadOptions', () => {
+  it('valeurs par défaut : local, ./apivolt-projects, 127.0.0.1:4317, ouverture du navigateur', () => {
+    expect(loadOptions([], {})).toEqual({
+      mode: 'local',
+      projectsDir: './apivolt-projects',
+      host: '127.0.0.1',
+      port: 4317,
+      inDocker: false,
+      open: true,
+    })
+  })
+
+  it('dossier, --port, --port=, --no-open', () => {
+    expect(loadOptions(['mes-projets', '--port', '5000', '--no-open'], {})).toMatchObject({
+      projectsDir: 'mes-projets',
+      port: 5000,
+      open: false,
+    })
+    expect(loadOptions(['--port=5001'], {}).port).toBe(5001)
+  })
+
+  it('APIVOLT_PORT, que --port remplace', () => {
+    expect(loadOptions([], { APIVOLT_PORT: '6000' }).port).toBe(6000)
+    expect(loadOptions(['--port', '6001'], { APIVOLT_PORT: '6000' }).port).toBe(6001)
+  })
+
+  it('APIVOLT_IN_DOCKER=1 : écoute 0.0.0.0 et pas d’ouverture du navigateur', () => {
+    expect(loadOptions([], { APIVOLT_IN_DOCKER: '1' })).toMatchObject({ host: '0.0.0.0', inDocker: true, open: false })
+    expect(loadOptions([], { APIVOLT_IN_DOCKER: 'true' }).host).toBe('127.0.0.1')
+  })
+
+  it('APIVOLT_MODE=demo', () => {
+    expect(loadOptions([], { APIVOLT_MODE: 'demo' }).mode).toBe('demo')
+  })
+
+  it('refuse les valeurs invalides', () => {
+    expect(() => loadOptions([], { APIVOLT_MODE: 'prod' })).toThrow(OptionsError)
+    expect(() => loadOptions(['--port', '70000'], {})).toThrow(OptionsError)
+    expect(() => loadOptions(['--port', 'abc'], {})).toThrow(OptionsError)
+    expect(() => loadOptions(['--port'], {})).toThrow(OptionsError)
+    expect(() => loadOptions(['--host', 'x'], {})).toThrow(OptionsError)
+    expect(() => loadOptions(['a', 'b'], {})).toThrow(OptionsError)
+    expect(() => loadOptions([], { APIVOLT_PORT: '0' })).toThrow(OptionsError)
+  })
+})
