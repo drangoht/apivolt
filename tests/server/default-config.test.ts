@@ -113,10 +113,12 @@ describe('buildDefaultConfig — specs d’exemple', () => {
     expect(breeds.columns.map((c) => c.field)).toContain('$.name')
     expect(breeds.rowLink).toEqual({ page: 'get-breeds-breed-id', params: { breed_id: '$.id' } })
 
-    const images = pageFor(config, 'GET /images/search')
+    const images = pageFor(config, 'GET /images/')
     expect(images.type === 'list' && images.columns.find((c) => c.field === '$.url')).toMatchObject({
       format: 'image',
     })
+    // L'exemple de /images/search est un seul objet image : page détail, pas de liste devinée.
+    expect(pageFor(config, 'GET /images/search').type).toBe('detail')
 
     const del = pageFor(config, 'DELETE /favourites/{favourite_id}')
     expect(del).toMatchObject({ type: 'action', label: 'Supprimer', confirm: true })
@@ -262,6 +264,67 @@ describe('buildDefaultConfig — règles', () => {
     expect(list.type === 'list' && list.columns.map((c) => c.field)).toEqual(['$.id'])
     const loop = pageFor(config, 'GET /loop')
     expect(loop).toMatchObject({ type: 'detail', sections: [{ fields: [{ field: '$', format: 'json' }] }] })
+  })
+
+  const limitOffset = [
+    { in: 'query', name: 'limit', schema: { type: 'integer' } },
+    { in: 'query', name: 'offset', schema: { type: 'integer' } },
+  ]
+
+  it('limit + offset sans aucun schéma de réponse → enveloppe { count, results: [{ name, url }] } supposée', () => {
+    const config = buildDefaultConfig(
+      minimal({
+        '/things': { get: { parameters: limitOffset, responses: { '200': { description: 'ok' } } } },
+        '/things/{id}': {
+          get: {
+            parameters: [{ in: 'path', name: 'id', required: true, schema: { type: 'string' } }],
+            responses: { '200': { description: 'ok' } },
+          },
+        },
+      }),
+      't',
+    )
+    expect(pageFor(config, 'GET /things')).toMatchObject({
+      type: 'list',
+      items: '$.results',
+      total: '$.count',
+      rowLink: { page: 'get-things-id', params: { id: '$.name' } },
+    })
+  })
+
+  it('limit + offset avec un schéma JSON opaque ($ref circulaire) → rien d’inventé', () => {
+    const config = buildDefaultConfig(
+      minimal({
+        '/things': {
+          get: { parameters: limitOffset, responses: jsonResponse({ $ref: '#/components/schemas/Loop' }) },
+        },
+      }),
+      't',
+    )
+    expect(pageFor(config, 'GET /things')).toEqual({
+      id: 'get-things',
+      type: 'detail',
+      operation: 'GET /things',
+      sections: [{ label: 'Réponse', fields: [{ field: '$', label: 'Réponse', format: 'json' }] }],
+    })
+  })
+
+  it('objet portant un id, même paginé → une ressource (détail), pas une liste devinée', () => {
+    const config = buildDefaultConfig(
+      minimal({
+        '/thing': {
+          get: {
+            parameters: [{ in: 'query', name: 'page', schema: { type: 'integer' } }],
+            responses: jsonResponse({
+              type: 'object',
+              properties: { id: { type: 'string' }, tags: { type: 'array', items: { type: 'string' } } },
+            }),
+          },
+        },
+      }),
+      't',
+    )
+    expect(pageFor(config, 'GET /thing').type).toBe('detail')
   })
 
   it('identifiants de page uniques et au format [a-z0-9-]', () => {

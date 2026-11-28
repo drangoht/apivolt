@@ -51,42 +51,51 @@ exports[`buildDefaultConfig — specs d’exemple > catapi : config valide, coh�
   ],
   "pages": [
     {
-      "columns": [
+      "id": "get-images-search",
+      "operation": "GET /images/search",
+      "sections": [
         {
-          "field": "$.id",
-          "format": "text",
-          "label": "Id",
-        },
-        {
-          "field": "$.url",
-          "format": "image",
-          "label": "Url",
-        },
-        {
-          "field": "$.width",
-          "format": "number",
-          "label": "Width",
-        },
-        {
-          "field": "$.height",
-          "format": "number",
-          "label": "Height",
-        },
-        {
-          "field": "$.mime_type",
-          "format": "text",
-          "label": "Mime type",
+          "fields": [
+            {
+              "field": "$.url",
+              "format": "image",
+              "label": "Url",
+            },
+            {
+              "field": "$.id",
+              "format": "text",
+              "label": "Id",
+            },
+            {
+              "field": "$.width",
+              "format": "number",
+              "label": "Width",
+            },
+            {
+              "field": "$.height",
+              "format": "number",
+              "label": "Height",
+            },
+            {
+              "field": "$.mime_type",
+              "format": "text",
+              "label": "Mime type",
+            },
+            {
+              "field": "$.breeds",
+              "format": "json",
+              "label": "Breeds",
+            },
+            {
+              "field": "$.categories",
+              "format": "json",
+              "label": "Categories",
+            },
+          ],
+          "label": "Général",
         },
       ],
-      "id": "get-images-search",
-      "items": "$",
-      "operation": "GET /images/search",
-      "pagination": {
-        "page": "page",
-        "perPage": "limit",
-        "style": "page",
-      },
-      "type": "list",
+      "type": "detail",
     },
     {
       "columns": [

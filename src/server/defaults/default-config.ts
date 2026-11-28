@@ -15,6 +15,7 @@ import { detectPagination, detectTotal } from './pagination.js'
 import {
   childPath,
   contentSchema,
+  declaresJsonResponse,
   formatFor,
   humanize,
   isRecord,
@@ -146,17 +147,16 @@ type ListItem = Schema | undefined | typeof NAMED_RESOURCE
 
 /**
  * Tableau à la racine (`$`), sinon propriété tableau d'une enveloppe (noms usuels d'abord). Un objet portant un
- * `id` est une ressource, pas une enveloppe : ses tableaux ne sont pas la liste. Si l'opération est pourtant
- * paginée, la spec ne montre qu'un élément (exemple réduit à un objet) : la réponse est le tableau de ces objets.
+ * `id` est une ressource, pas une enveloppe : ses tableaux ne sont pas la liste (page détail).
  */
-function findCollection(schema: Schema, paginated: boolean): Collection | undefined {
+function findCollection(schema: Schema): Collection | undefined {
   if (schemaType(schema) === 'array') return { items: '$', item: resolveSchema(schema.items) }
   const props = properties(schema)
   const arrays = props.filter(([, s]) => schemaType(s) === 'array')
   const named = ITEMS_NAMES.map((n) => arrays.find(([k]) => k.toLowerCase() === n)).find(Boolean)
   const isResource = props.some(([k, s]) => k === 'id' && isScalar(s))
   const chosen = named ?? (isResource ? undefined : arrays[0])
-  if (!chosen) return isResource && paginated ? { items: '$', item: schema } : undefined
+  if (!chosen) return undefined
   const path = childPath('$', chosen[0])
   return path ? { items: path, item: resolveSchema(chosen[1]?.items) } : undefined
 }
@@ -189,10 +189,12 @@ function listPage(id: string, op: Op, collection: Collection, response: Schema):
 }
 
 /**
- * Réponse sans schéma mais paginée par `limit`/`offset` (spec générée sans types, comme PokeAPI) : on suppose
- * l'enveloppe usuelle `{ count, next, results: [{ name, url }] }` des API REST paginées de cette façon.
+ * Réponse sans aucun schéma JSON mais paginée par `limit`/`offset` (spec générée sans types, comme PokeAPI) : on
+ * suppose l'enveloppe usuelle `{ count, next, results: [{ name, url }] }` des API REST paginées de cette façon.
+ * Jamais quand un schéma JSON est déclaré, même opaque (référence circulaire) : rien n'est alors inventé.
  */
 function untypedListPage(id: string, op: Op): ListPage | undefined {
+  if (declaresJsonResponse(op.op.responses)) return undefined
   const pagination = detectPagination(op.op, undefined)
   if (pagination?.style !== 'offset') return undefined
   return {
@@ -324,9 +326,7 @@ export function buildDefaultConfig(spec: OpenApiDoc, name: string): ApivoltConfi
     let page: Page | undefined
     if (op.method === 'GET') {
       const response = op.response
-      const paginated = detectPagination(op.op, undefined) !== undefined
-      const collection =
-        !op.hasPathParam && isStructured(response) ? findCollection(response, paginated) : undefined
+      const collection = !op.hasPathParam && isStructured(response) ? findCollection(response) : undefined
       if (collection && response) {
         page = listPage(id, op, collection, response)
         lists.push({ page, op, item: collection.item })

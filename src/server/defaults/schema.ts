@@ -132,13 +132,29 @@ export function contentSchema(content: unknown): Schema | undefined {
   return schemaFromExample(firstExample(media) ?? declared?.example) ?? declared
 }
 
-/** Schéma de la réponse de succès d'une opération (200, 201, autre 2xx, puis `default`). */
-export function successSchema(responses: unknown): Schema | undefined {
+function successResponse(responses: unknown): Record<string, unknown> | undefined {
   if (!isRecord(responses)) return undefined
   const keys = Object.keys(responses)
   const key = ['200', '201', ...keys.filter((k) => /^2/.test(k)), 'default'].find((k) => isRecord(responses[k]))
   const response = key === undefined ? undefined : responses[key]
-  return isRecord(response) ? contentSchema(response.content) : undefined
+  return isRecord(response) ? response : undefined
+}
+
+/** Schéma de la réponse de succès d'une opération (200, 201, autre 2xx, puis `default`). */
+export function successSchema(responses: unknown): Schema | undefined {
+  return contentSchema(successResponse(responses)?.content)
+}
+
+/** Vrai si la réponse de succès déclare un contenu JSON avec un schéma ou un exemple (même opaque). */
+export function declaresJsonResponse(responses: unknown): boolean {
+  const content = successResponse(responses)?.content
+  if (!isRecord(content)) return false
+  return Object.entries(content).some(
+    ([type, media]) =>
+      /json/i.test(type) &&
+      isRecord(media) &&
+      (media.schema !== undefined || media.example !== undefined || media.examples !== undefined),
+  )
 }
 
 /** Vrai si la réponse est structurée (objet à propriétés ou tableau) ; sinon l'interface ne peut rien en déduire. */
