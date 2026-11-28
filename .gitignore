@@ -50,3 +50,12 @@ next-env.d.ts
 /projects/
 debug-*.ts
 debug-*.txt
+
+# données et journaux locaux (ne jamais versionner)
+/prisma/*.db
+/prisma/*.db-journal
+/projects/
+users.json
+*.log
+*-log.txt
+*_logs.txt

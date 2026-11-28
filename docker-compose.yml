@@ -6,12 +6,12 @@ services:
       dockerfile: Dockerfile
     container_name: Apivolt_web
     ports:
-      - "3000:3000"
-      - "3100-3110:3100-3110"
+      - "127.0.0.1:3000:3000"
     environment:
       - NODE_ENV=production
       - AUTH_TRUST_HOST=true
-      - AUTH_SECRET=***SECRET-RETIRE***
+      # Secret fourni par un fichier .env non versionné (openssl rand -base64 32)
+      - AUTH_SECRET=${AUTH_SECRET:?AUTH_SECRET manquant dans .env}
       - DATABASE_URL=file:./dev.db
       # - OPENAI_API_KEY=${OPENAI_API_KEY}
     volumes:
