@@ -77,6 +77,6 @@ describe('livraison', () => {
 
   it('repository déclaré (npm publish --provenance)', () => {
     const full = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { repository?: { url?: string } }
-    expect(full.repository?.url).toContain('github.com/drangoht/ApiToAppGenerator')
+    expect(full.repository?.url).toContain('github.com/drangoht/apivolt')
   })
 })

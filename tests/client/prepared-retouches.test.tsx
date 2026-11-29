@@ -62,7 +62,7 @@ describe('mode démo : retouches préparées', () => {
     mockFetch(handler)
     renderWithProviders(<App />, { route: '/' })
     const link = await screen.findByRole('link', { name: /dépôt/i })
-    expect(link).toHaveAttribute('href', 'https://github.com/drangoht/ApiToAppGenerator')
+    expect(link).toHaveAttribute('href', 'https://github.com/drangoht/apivolt')
     expect(link).toHaveAttribute('rel', 'noopener noreferrer')
     expect(screen.getByText(/npx apivolt/)).toBeInTheDocument()
   })

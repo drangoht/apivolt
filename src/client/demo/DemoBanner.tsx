@@ -1,6 +1,6 @@
 import { useAppMode } from '../api.js'
 
-export const REPO_URL = 'https://github.com/drangoht/ApiToAppGenerator'
+export const REPO_URL = 'https://github.com/drangoht/apivolt'
 
 /** Bandeau fin en mode démo, sur toutes les pages. */
 export function DemoBanner() {
