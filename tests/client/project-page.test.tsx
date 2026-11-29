@@ -66,6 +66,18 @@ describe('ProjectPage', () => {
     expect(await screen.findByLabelText('Jeton')).toBeInTheDocument()
   })
 
+  it('le cache de requêtes ne contient jamais l’identifiant dans ses clés', async () => {
+    mockFetch((call) =>
+      call.url === '/api/projects/prive' ? [200, { spec: {}, config: makeConfig({ type: 'bearer' }) }] : [200, relayOk],
+    )
+    localStorage.setItem('apivolt:cred:prive', 'jeton-tres-secret')
+    const { queryClient } = renderProject('/p/prive/items')
+    expect(await screen.findByText('premier')).toBeInTheDocument()
+    const keys = queryClient.getQueryCache().getAll().map((q) => JSON.stringify(q.queryKey))
+    expect(keys.some((k) => k.startsWith('["relay"'))).toBe(true)
+    expect(keys.join(' ')).not.toContain('jeton-tres-secret')
+  })
+
   it('basic : utilisateur + mot de passe stockés en « utilisateur:mot de passe »', async () => {
     mockFetch((call) =>
       call.url === '/api/projects/prive' ? [200, { spec: {}, config: makeConfig({ type: 'basic' }) }] : [200, relayOk],

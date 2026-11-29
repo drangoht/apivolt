@@ -1,6 +1,7 @@
 import type { UseQueryResult } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { isRelayError, type RelayResult } from '../../shared/relay.js'
+import { ApiError } from '../api.js'
 import { ErrorAlert } from '../components/ErrorAlert.js'
 import { errorLines } from '../errors.js'
 import { toText } from './FieldValue.js'
@@ -24,7 +25,13 @@ export function OperationResult({ query, children }: Props) {
     return <p className="py-8 text-center text-sm text-muted-foreground">Chargement…</p>
   }
   if (query.isError) {
-    return <ErrorAlert title="Appel refusé par Apivolt" lines={errorLines(query.error)} />
+    const unreachable = query.error instanceof ApiError && query.error.status === 0
+    return (
+      <ErrorAlert
+        title={unreachable ? 'Serveur injoignable' : 'Appel refusé par Apivolt'}
+        lines={errorLines(query.error)}
+      />
+    )
   }
   const result = query.data
   if (isRelayError(result)) {

@@ -65,6 +65,8 @@ function ProjectShell({ projectId }: { projectId: string }) {
   function saveCredential(value: string) {
     credentials.set(projectId, value)
     setCredential(value)
+    // La clé des requêtes ne contient pas l'identifiant : tout résultat obtenu avec un autre est écarté.
+    queryClient.removeQueries({ queryKey: ['relay', projectId] })
   }
 
   function forgetCredential() {

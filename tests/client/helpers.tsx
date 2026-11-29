@@ -12,7 +12,7 @@ export function LocationProbe() {
 
 export function renderWithProviders(ui: ReactNode, { route = '/' }: { route?: string } = {}) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
-  return render(
+  const result = render(
     <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={[route]}>
         {ui}
@@ -20,6 +20,7 @@ export function renderWithProviders(ui: ReactNode, { route = '/' }: { route?: st
       </MemoryRouter>
     </QueryClientProvider>,
   )
+  return { ...result, queryClient: client }
 }
 
 export type FetchCall = { url: string; method: string; body: unknown }

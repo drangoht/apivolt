@@ -94,6 +94,14 @@ describe('ListView', () => {
     expect(alert).toHaveTextContent('Réponse trop volumineuse (plus de 5 Mo).')
   })
 
+  it('serveur Apivolt injoignable → « Serveur injoignable »', async () => {
+    vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new TypeError('Failed to fetch'))))
+    renderList()
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent('Serveur injoignable')
+    expect(alert).not.toHaveTextContent('Appel refusé')
+  })
+
   it('erreur du serveur Apivolt (400 { error }) → message lisible', async () => {
     mockFetch(() => [400, { error: 'Paramètre de chemin manquant : id' }])
     renderList()

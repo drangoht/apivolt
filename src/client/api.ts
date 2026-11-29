@@ -124,8 +124,9 @@ export type OperationParams = {
 export function useOperation(projectId: string, operation: string, params: OperationParams = {}) {
   const { pathParams, query, credential, enabled = true } = params
   return useQuery({
-    // L'identifiant fait partie de la clé (cache en mémoire seulement) : en changer relance l'appel.
-    queryKey: ['relay', projectId, operation, pathParams ?? {}, query ?? {}, credential ?? null],
+    // Jamais l'identifiant lui-même dans la clé (visible dans le cache, les outils de débogage, une persistance
+    // future) : seulement sa présence. Le changer passe par ProjectPage, qui vide les requêtes du projet.
+    queryKey: ['relay', projectId, operation, pathParams ?? {}, query ?? {}, { hasCredential: credential !== undefined }],
     queryFn: () =>
       api.relay({
         projectId,
