@@ -24,7 +24,8 @@ function buildBody(fields: Field[], values: Values): { body: Record<string, unkn
   for (const field of fields) {
     const raw = values[field.name]
     if (field.input === 'checkbox') {
-      body[field.name] = raw === true
+      // Un champ facultatif décoché n'est pas envoyé (ne pas écraser la valeur du serveur).
+      if (field.required || raw === true) body[field.name] = raw === true
       continue
     }
     const text = typeof raw === 'string' ? raw.trim() : ''

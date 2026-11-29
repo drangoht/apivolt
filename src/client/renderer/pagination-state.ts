@@ -90,7 +90,7 @@ export function paginationLinks(ctx: PaginationContext): PaginationLinks {
           ? page * (size ?? rowCount) < total
           : size !== undefined
             ? rowCount >= size
-            : false
+            : rowCount > 0
       return {
         hasPrevious: true,
         ...(page > 1 ? { previous: withParam(search, PAGE_KEY, String(page - 1)) } : {}),

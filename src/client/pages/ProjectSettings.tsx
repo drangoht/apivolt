@@ -22,9 +22,11 @@ type Variable = { key: string; value: string }
 const SELECT_CLASS =
   'flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring'
 
-function hostOf(url: string): string | null {
+/** Origine (schéma, hôte, port) de l'URL effective, variables de serveur substituées ; `null` si illisible. */
+function effectiveOrigin(baseUrl: string, variables: Record<string, string> | undefined): string | null {
+  const url = baseUrl.replace(/\{([^}]+)\}/g, (match, name: string) => variables?.[name] ?? match)
   try {
-    return new URL(url).host
+    return new URL(url).origin
   } catch {
     return null
   }
@@ -44,9 +46,10 @@ export function ProjectSettings({ projectId, config, onClose, onHostChanged }: P
   const save = useMutation({
     mutationFn: (next: ApivoltConfig) => api.updateConfig(projectId, next, { manual: true }),
     onSuccess: async (_data, next) => {
-      const before = hostOf(config.api.baseUrl)
-      const after = hostOf(next.api.baseUrl)
-      if (before !== after) {
+      const before = effectiveOrigin(config.api.baseUrl, config.api.serverVariables)
+      const after = effectiveOrigin(next.api.baseUrl, next.api.serverVariables)
+      // Échec fermé : une URL illisible ou toute évolution de l'origine (schéma compris) fait oublier l'identifiant.
+      if (before === null || after === null || before !== after) {
         // Un autre hôte ne doit jamais recevoir l'identifiant saisi pour l'ancien.
         credentials.forget(projectId)
         queryClient.removeQueries({ queryKey: ['relay', projectId] })

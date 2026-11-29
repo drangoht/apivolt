@@ -59,4 +59,40 @@ describe('ProjectSettings', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('URL http ou https attendue')
     expect((calls[0]!.body as ApivoltConfig).auth).toEqual({ type: 'apiKey', in: 'header', name: 'X-Key' })
   })
+
+  async function saveWith(cfg: ApivoltConfig, edit: () => void) {
+    localStorage.setItem('apivolt:cred:p', 'secret')
+    const onHostChanged = vi.fn()
+    mockFetch(() => [200, { ok: true }])
+    renderWithProviders(<ProjectSettings projectId="p" config={cfg} onClose={() => {}} onHostChanged={onHostChanged} />)
+    edit()
+    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
+    await screen.findByText('Réglages enregistrés.')
+    return localStorage.getItem('apivolt:cred:p')
+  }
+
+  it('https → http sur le même hôte → identifiant oublié', async () => {
+    const kept = await saveWith(config, () =>
+      fireEvent.change(screen.getByLabelText('URL de base'), { target: { value: 'http://api.example.com' } }),
+    )
+    expect(kept).toBeNull()
+  })
+
+  it('changement de chemin seul → identifiant conservé', async () => {
+    const kept = await saveWith(config, () =>
+      fireEvent.change(screen.getByLabelText('URL de base'), { target: { value: 'https://api.example.com/v3' } }),
+    )
+    expect(kept).toBe('secret')
+  })
+
+  it('variable de serveur qui change l’hôte réel → identifiant oublié', async () => {
+    const withVars: ApivoltConfig = {
+      ...config,
+      api: { baseUrl: 'https://{region}.example.com', serverVariables: { region: 'eu' } },
+    }
+    const kept = await saveWith(withVars, () =>
+      fireEvent.change(screen.getByLabelText('Valeur de la variable 1'), { target: { value: 'us' } }),
+    )
+    expect(kept).toBeNull()
+  })
 })

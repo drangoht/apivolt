@@ -87,7 +87,23 @@ describe('FormView', () => {
       projectId: 'pets',
       operation: 'PUT /pets/{id}',
       pathParams: { id: '42' },
-      body: { name: 'Rex', vaccinated: false },
+      body: { name: 'Rex' },
     })
+  })
+})
+
+describe('FormView cases à cocher', () => {
+  it('facultative décochée → omise ; obligatoire décochée → false', async () => {
+    const { calls } = mockFetch(() => [200, { status: 200, contentType: 'application/json', body: {}, truncated: false }])
+    renderForm({
+      ...page,
+      fields: [
+        { name: 'opt', label: 'Option', input: 'checkbox', required: false },
+        { name: 'req', label: 'Requis', input: 'checkbox', required: true },
+      ],
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Envoyer' }))
+    await screen.findByText(/Envoyé avec succès/)
+    expect((calls[0]!.body as { body: unknown }).body).toEqual({ req: false })
   })
 })

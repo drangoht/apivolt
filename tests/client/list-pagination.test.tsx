@@ -97,3 +97,21 @@ describe('pagination', () => {
     expect(screen.getByRole('button', { name: 'Suivant' })).toBeDisabled()
   })
 })
+
+describe('pagination page sans total ni perPage', () => {
+  it('Suivant actif tant que la page renvoie des lignes', async () => {
+    mockFetch(() => res({ results: rows(3) }))
+    setup({ style: 'page', page: 'page' })('/p/p/l')
+    await screen.findByText('p0')
+    expect(screen.getByRole('button', { name: 'Suivant' })).toBeEnabled()
+    fireEvent.click(screen.getByRole('button', { name: 'Suivant' }))
+    expect(screen.getByTestId('location')).toHaveTextContent('page=2')
+  })
+
+  it('page vide → Suivant désactivé', async () => {
+    mockFetch(() => res({ results: [] }))
+    setup({ style: 'page', page: 'page' })('/p/p/l?page=3')
+    await screen.findByText('Aucun élément.')
+    expect(screen.getByRole('button', { name: 'Suivant' })).toBeDisabled()
+  })
+})
