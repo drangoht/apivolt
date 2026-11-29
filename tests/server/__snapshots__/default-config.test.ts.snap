@@ -1,0 +1,6198 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`buildDefaultConfig — specs d’exemple > catapi : config valide, cohérente et stable 1`] = `
+{
+  "api": {
+    "baseUrl": "http://api.thecatapi.com/v1",
+  },
+  "auth": {
+    "in": "header",
+    "name": "X-API-KEY",
+    "type": "apiKey",
+  },
+  "name": "catapi",
+  "navigation": [
+    {
+      "label": "Images",
+      "page": "get-images",
+    },
+    {
+      "label": "Images BkIEhN3pG",
+      "page": "get-images-bkiehn3pg",
+    },
+    {
+      "label": "Images search",
+      "page": "get-images-search",
+    },
+    {
+      "label": "Breeds",
+      "page": "get-breeds",
+    },
+    {
+      "label": "Search Breeds",
+      "page": "get-breeds-search",
+    },
+    {
+      "label": "Favourites",
+      "page": "get-favourites",
+    },
+    {
+      "label": "Votes",
+      "page": "get-votes",
+    },
+    {
+      "label": "Create Webhook",
+      "page": "post-webhooks",
+    },
+    {
+      "label": "Get Random Fact(s)",
+      "page": "get-facts",
+    },
+  ],
+  "pages": [
+    {
+      "id": "get-images-search",
+      "operation": "GET /images/search",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$.url",
+              "format": "image",
+              "label": "Url",
+            },
+            {
+              "field": "$.id",
+              "format": "text",
+              "label": "Id",
+            },
+            {
+              "field": "$.width",
+              "format": "number",
+              "label": "Width",
+            },
+            {
+              "field": "$.height",
+              "format": "number",
+              "label": "Height",
+            },
+            {
+              "field": "$.mime_type",
+              "format": "text",
+              "label": "Mime type",
+            },
+            {
+              "field": "$.breeds",
+              "format": "json",
+              "label": "Breeds",
+            },
+            {
+              "field": "$.categories",
+              "format": "json",
+              "label": "Categories",
+            },
+          ],
+          "label": "Général",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.vendor",
+          "format": "text",
+          "label": "Vendor",
+        },
+        {
+          "field": "$.image_id",
+          "format": "text",
+          "label": "Image id",
+        },
+        {
+          "field": "$.created_at",
+          "format": "date",
+          "label": "Created at",
+        },
+      ],
+      "id": "get-images-bkiehn3pg",
+      "items": "$",
+      "operation": "GET /images/BkIEhN3pG",
+      "type": "list",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.id",
+          "format": "text",
+          "label": "Id",
+        },
+        {
+          "field": "$.url",
+          "format": "image",
+          "label": "Url",
+        },
+        {
+          "field": "$.mime_type",
+          "format": "text",
+          "label": "Mime type",
+        },
+      ],
+      "id": "get-images",
+      "items": "$",
+      "operation": "GET /images/",
+      "pagination": {
+        "page": "page",
+        "perPage": "limit",
+        "style": "page",
+      },
+      "type": "list",
+    },
+    {
+      "confirm": true,
+      "id": "delete-images-image-id",
+      "label": "Supprimer",
+      "operation": "DELETE /images/{image_id}",
+      "type": "action",
+    },
+    {
+      "id": "get-images-image-id-breeds",
+      "operation": "GET /images/{image_id}/breeds",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$",
+              "format": "json",
+              "label": "Réponse",
+            },
+          ],
+          "label": "Réponse",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "fields": [
+        {
+          "input": "number",
+          "label": "Breed id",
+          "name": "breed_id",
+          "required": false,
+        },
+      ],
+      "id": "post-images-image-id-breeds",
+      "operation": "POST /images/{image_id}/breeds",
+      "type": "form",
+    },
+    {
+      "confirm": true,
+      "id": "delete-images-image-id-breeds-breed-id",
+      "label": "Supprimer",
+      "operation": "DELETE /images/{image_id}/breeds/{breed_id}",
+      "type": "action",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.image.url",
+          "format": "image",
+          "label": "Image",
+        },
+        {
+          "field": "$.id",
+          "format": "text",
+          "label": "Id",
+        },
+        {
+          "field": "$.name",
+          "format": "text",
+          "label": "Name",
+        },
+        {
+          "field": "$.cfa_url",
+          "format": "link",
+          "label": "Cfa url",
+        },
+        {
+          "field": "$.vetstreet_url",
+          "format": "link",
+          "label": "Vetstreet url",
+        },
+        {
+          "field": "$.vcahospitals_url",
+          "format": "link",
+          "label": "Vcahospitals url",
+        },
+      ],
+      "id": "get-breeds",
+      "items": "$",
+      "operation": "GET /breeds",
+      "pagination": {
+        "page": "page",
+        "perPage": "limit",
+        "style": "page",
+      },
+      "rowLink": {
+        "page": "get-breeds-breed-id",
+        "params": {
+          "breed_id": "$.id",
+        },
+      },
+      "type": "list",
+    },
+    {
+      "id": "get-breeds-breed-id",
+      "operation": "GET /breeds/{breed_id}",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$.id",
+              "format": "number",
+              "label": "Id",
+            },
+            {
+              "field": "$.name",
+              "format": "text",
+              "label": "Name",
+            },
+            {
+              "field": "$.weight",
+              "format": "text",
+              "label": "Weight",
+            },
+            {
+              "field": "$.height",
+              "format": "text",
+              "label": "Height",
+            },
+            {
+              "field": "$.life_span",
+              "format": "text",
+              "label": "Life span",
+            },
+            {
+              "field": "$.bred_for",
+              "format": "text",
+              "label": "Bred for",
+            },
+            {
+              "field": "$.breed_group",
+              "format": "text",
+              "label": "Breed group",
+            },
+          ],
+          "label": "Général",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "id": "get-breeds-breed-id-facts",
+      "operation": "GET /breeds/{breed_id}/facts",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$",
+              "format": "json",
+              "label": "Réponse",
+            },
+          ],
+          "label": "Réponse",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.image.url",
+          "format": "image",
+          "label": "Image",
+        },
+        {
+          "field": "$.id",
+          "format": "text",
+          "label": "Id",
+        },
+        {
+          "field": "$.name",
+          "format": "text",
+          "label": "Name",
+        },
+        {
+          "field": "$.cfa_url",
+          "format": "link",
+          "label": "Cfa url",
+        },
+        {
+          "field": "$.vetstreet_url",
+          "format": "link",
+          "label": "Vetstreet url",
+        },
+        {
+          "field": "$.vcahospitals_url",
+          "format": "link",
+          "label": "Vcahospitals url",
+        },
+      ],
+      "id": "get-breeds-search",
+      "items": "$",
+      "operation": "GET /breeds/search",
+      "rowLink": {
+        "page": "get-breeds-breed-id",
+        "params": {
+          "breed_id": "$.id",
+        },
+      },
+      "type": "list",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.id",
+          "format": "number",
+          "label": "Id",
+        },
+        {
+          "field": "$.user_id",
+          "format": "text",
+          "label": "User id",
+        },
+        {
+          "field": "$.image_id",
+          "format": "text",
+          "label": "Image id",
+        },
+        {
+          "field": "$.sub_id",
+          "format": "text",
+          "label": "Sub id",
+        },
+        {
+          "field": "$.created_at",
+          "format": "date",
+          "label": "Created at",
+        },
+      ],
+      "id": "get-favourites",
+      "items": "$",
+      "operation": "GET /favourites",
+      "rowLink": {
+        "page": "get-favourites-favourite-id",
+        "params": {
+          "favourite_id": "$.id",
+        },
+      },
+      "type": "list",
+    },
+    {
+      "fields": [],
+      "id": "post-favourites",
+      "operation": "POST /favourites",
+      "type": "form",
+    },
+    {
+      "id": "get-favourites-favourite-id",
+      "operation": "GET /favourites/{favourite_id}",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$",
+              "format": "json",
+              "label": "Réponse",
+            },
+          ],
+          "label": "Réponse",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "confirm": true,
+      "id": "delete-favourites-favourite-id",
+      "label": "Supprimer",
+      "operation": "DELETE /favourites/{favourite_id}",
+      "type": "action",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.id",
+          "format": "number",
+          "label": "Id",
+        },
+        {
+          "field": "$.image_id",
+          "format": "text",
+          "label": "Image id",
+        },
+        {
+          "field": "$.sub_id",
+          "format": "text",
+          "label": "Sub id",
+        },
+        {
+          "field": "$.created_at",
+          "format": "date",
+          "label": "Created at",
+        },
+        {
+          "field": "$.value",
+          "format": "number",
+          "label": "Value",
+        },
+        {
+          "field": "$.country_code",
+          "format": "text",
+          "label": "Country code",
+        },
+      ],
+      "id": "get-votes",
+      "items": "$",
+      "operation": "GET /votes",
+      "rowLink": {
+        "page": "get-votes-vote-id",
+        "params": {
+          "vote_id": "$.id",
+        },
+      },
+      "type": "list",
+    },
+    {
+      "fields": [
+        {
+          "input": "text",
+          "label": "Image id",
+          "name": "image_id",
+          "required": false,
+        },
+        {
+          "input": "text",
+          "label": "Sub id",
+          "name": "sub_id",
+          "required": false,
+        },
+        {
+          "input": "number",
+          "label": "Value",
+          "name": "value",
+          "required": false,
+        },
+      ],
+      "id": "post-votes",
+      "operation": "POST /votes",
+      "type": "form",
+    },
+    {
+      "id": "get-votes-vote-id",
+      "operation": "GET /votes/{vote_id}",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$",
+              "format": "json",
+              "label": "Réponse",
+            },
+          ],
+          "label": "Réponse",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "confirm": true,
+      "id": "delete-vote-vote-id",
+      "label": "Supprimer",
+      "operation": "DELETE /vote/{vote_id}",
+      "type": "action",
+    },
+    {
+      "fields": [
+        {
+          "input": "text",
+          "label": "Name",
+          "name": "name",
+          "required": false,
+        },
+        {
+          "input": "text",
+          "label": "Url",
+          "name": "url",
+          "required": false,
+        },
+      ],
+      "id": "post-webhooks",
+      "operation": "POST /webhooks",
+      "type": "form",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.id",
+          "format": "text",
+          "label": "Id",
+        },
+        {
+          "field": "$.fact",
+          "format": "text",
+          "label": "Fact",
+        },
+        {
+          "field": "$.breed_id",
+          "format": "text",
+          "label": "Breed id",
+        },
+        {
+          "field": "$.title",
+          "format": "text",
+          "label": "Title",
+        },
+      ],
+      "id": "get-facts",
+      "items": "$",
+      "operation": "GET /facts",
+      "type": "list",
+    },
+  ],
+  "version": 1,
+}
+`;
+
+exports[`buildDefaultConfig — specs d’exemple > giphy : config valide, cohérente et stable 1`] = `
+{
+  "api": {
+    "baseUrl": "https://api.giphy.com/v1",
+  },
+  "auth": {
+    "in": "query",
+    "name": "api_key",
+    "type": "apiKey",
+  },
+  "name": "giphy",
+  "navigation": [
+    {
+      "label": "Get GIFs by ID",
+      "page": "get-gifs",
+    },
+    {
+      "label": "Random GIF",
+      "page": "get-gifs-random",
+    },
+    {
+      "label": "Search GIFs",
+      "page": "get-gifs-search",
+    },
+    {
+      "label": "Translate phrase to GIF",
+      "page": "get-gifs-translate",
+    },
+    {
+      "label": "Trending GIFs",
+      "page": "get-gifs-trending",
+    },
+    {
+      "label": "Random Sticker",
+      "page": "get-stickers-random",
+    },
+    {
+      "label": "Search Stickers",
+      "page": "get-stickers-search",
+    },
+    {
+      "label": "Translate phrase to Sticker",
+      "page": "get-stickers-translate",
+    },
+    {
+      "label": "Trending Stickers",
+      "page": "get-stickers-trending",
+    },
+  ],
+  "pages": [
+    {
+      "columns": [
+        {
+          "field": "$.images.downsized.url",
+          "format": "image",
+          "label": "Image",
+        },
+        {
+          "field": "$.bitly_url",
+          "format": "link",
+          "label": "Bitly url",
+        },
+        {
+          "field": "$.content_url",
+          "format": "link",
+          "label": "Content url",
+        },
+        {
+          "field": "$.create_datetime",
+          "format": "date",
+          "label": "Create datetime",
+        },
+        {
+          "field": "$.embded_url",
+          "format": "link",
+          "label": "Embded url",
+        },
+        {
+          "field": "$.id",
+          "format": "text",
+          "label": "Id",
+        },
+      ],
+      "id": "get-gifs",
+      "items": "$.data",
+      "operation": "GET /gifs",
+      "rowLink": {
+        "page": "get-gifs-gifid",
+        "params": {
+          "gifId": "$.id",
+        },
+      },
+      "total": "$.pagination.total_count",
+      "type": "list",
+    },
+    {
+      "id": "get-gifs-random",
+      "operation": "GET /gifs/random",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$.data.bitly_url",
+              "format": "link",
+              "label": "Bitly url",
+            },
+            {
+              "field": "$.data.content_url",
+              "format": "link",
+              "label": "Content url",
+            },
+            {
+              "field": "$.data.create_datetime",
+              "format": "date",
+              "label": "Create datetime",
+            },
+            {
+              "field": "$.data.embded_url",
+              "format": "link",
+              "label": "Embded url",
+            },
+            {
+              "field": "$.data.id",
+              "format": "text",
+              "label": "Id",
+            },
+            {
+              "field": "$.data.import_datetime",
+              "format": "date",
+              "label": "Import datetime",
+            },
+            {
+              "field": "$.data.rating",
+              "format": "text",
+              "label": "Rating",
+            },
+            {
+              "field": "$.data.slug",
+              "format": "text",
+              "label": "Slug",
+            },
+            {
+              "field": "$.data.source",
+              "format": "link",
+              "label": "Source",
+            },
+            {
+              "field": "$.data.source_post_url",
+              "format": "link",
+              "label": "Source post url",
+            },
+            {
+              "field": "$.data.source_tld",
+              "format": "text",
+              "label": "Source tld",
+            },
+            {
+              "field": "$.data.trending_datetime",
+              "format": "date",
+              "label": "Trending datetime",
+            },
+            {
+              "field": "$.data.type",
+              "format": "text",
+              "label": "Type",
+            },
+            {
+              "field": "$.data.update_datetime",
+              "format": "date",
+              "label": "Update datetime",
+            },
+            {
+              "field": "$.data.url",
+              "format": "link",
+              "label": "Url",
+            },
+            {
+              "field": "$.data.username",
+              "format": "text",
+              "label": "Username",
+            },
+            {
+              "field": "$.data.featured_tags",
+              "format": "json",
+              "label": "Featured tags",
+            },
+            {
+              "field": "$.data.tags",
+              "format": "json",
+              "label": "Tags",
+            },
+          ],
+          "label": "Général",
+        },
+        {
+          "fields": [
+            {
+              "field": "$.data.images.downsized.url",
+              "format": "image",
+              "label": "Downsized url",
+            },
+            {
+              "field": "$.data.images.downsized.webp",
+              "format": "image",
+              "label": "Downsized webp",
+            },
+            {
+              "field": "$.data.images.downsized.frames",
+              "format": "text",
+              "label": "Downsized frames",
+            },
+            {
+              "field": "$.data.images.downsized.height",
+              "format": "text",
+              "label": "Downsized height",
+            },
+            {
+              "field": "$.data.images.downsized.mp4",
+              "format": "link",
+              "label": "Downsized mp4",
+            },
+            {
+              "field": "$.data.images.downsized.mp4_size",
+              "format": "text",
+              "label": "Downsized mp4 size",
+            },
+            {
+              "field": "$.data.images.downsized.size",
+              "format": "text",
+              "label": "Downsized size",
+            },
+            {
+              "field": "$.data.images.downsized.webp_size",
+              "format": "text",
+              "label": "Downsized webp size",
+            },
+          ],
+          "label": "Images",
+        },
+        {
+          "fields": [
+            {
+              "field": "$.data.user.avatar_url",
+              "format": "image",
+              "label": "Avatar url",
+            },
+            {
+              "field": "$.data.user.banner_url",
+              "format": "image",
+              "label": "Banner url",
+            },
+            {
+              "field": "$.data.user.display_name",
+              "format": "text",
+              "label": "Display name",
+            },
+            {
+              "field": "$.data.user.profile_url",
+              "format": "link",
+              "label": "Profile url",
+            },
+            {
+              "field": "$.data.user.twitter",
+              "format": "text",
+              "label": "Twitter",
+            },
+            {
+              "field": "$.data.user.username",
+              "format": "text",
+              "label": "Username",
+            },
+          ],
+          "label": "User",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.images.downsized.url",
+          "format": "image",
+          "label": "Image",
+        },
+        {
+          "field": "$.bitly_url",
+          "format": "link",
+          "label": "Bitly url",
+        },
+        {
+          "field": "$.content_url",
+          "format": "link",
+          "label": "Content url",
+        },
+        {
+          "field": "$.create_datetime",
+          "format": "date",
+          "label": "Create datetime",
+        },
+        {
+          "field": "$.embded_url",
+          "format": "link",
+          "label": "Embded url",
+        },
+        {
+          "field": "$.id",
+          "format": "text",
+          "label": "Id",
+        },
+      ],
+      "id": "get-gifs-search",
+      "items": "$.data",
+      "operation": "GET /gifs/search",
+      "pagination": {
+        "limit": "limit",
+        "offset": "offset",
+        "style": "offset",
+      },
+      "rowLink": {
+        "page": "get-gifs-gifid",
+        "params": {
+          "gifId": "$.id",
+        },
+      },
+      "total": "$.pagination.total_count",
+      "type": "list",
+    },
+    {
+      "id": "get-gifs-translate",
+      "operation": "GET /gifs/translate",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$.data.bitly_url",
+              "format": "link",
+              "label": "Bitly url",
+            },
+            {
+              "field": "$.data.content_url",
+              "format": "link",
+              "label": "Content url",
+            },
+            {
+              "field": "$.data.create_datetime",
+              "format": "date",
+              "label": "Create datetime",
+            },
+            {
+              "field": "$.data.embded_url",
+              "format": "link",
+              "label": "Embded url",
+            },
+            {
+              "field": "$.data.id",
+              "format": "text",
+              "label": "Id",
+            },
+            {
+              "field": "$.data.import_datetime",
+              "format": "date",
+              "label": "Import datetime",
+            },
+            {
+              "field": "$.data.rating",
+              "format": "text",
+              "label": "Rating",
+            },
+            {
+              "field": "$.data.slug",
+              "format": "text",
+              "label": "Slug",
+            },
+            {
+              "field": "$.data.source",
+              "format": "link",
+              "label": "Source",
+            },
+            {
+              "field": "$.data.source_post_url",
+              "format": "link",
+              "label": "Source post url",
+            },
+            {
+              "field": "$.data.source_tld",
+              "format": "text",
+              "label": "Source tld",
+            },
+            {
+              "field": "$.data.trending_datetime",
+              "format": "date",
+              "label": "Trending datetime",
+            },
+            {
+              "field": "$.data.type",
+              "format": "text",
+              "label": "Type",
+            },
+            {
+              "field": "$.data.update_datetime",
+              "format": "date",
+              "label": "Update datetime",
+            },
+            {
+              "field": "$.data.url",
+              "format": "link",
+              "label": "Url",
+            },
+            {
+              "field": "$.data.username",
+              "format": "text",
+              "label": "Username",
+            },
+            {
+              "field": "$.data.featured_tags",
+              "format": "json",
+              "label": "Featured tags",
+            },
+            {
+              "field": "$.data.tags",
+              "format": "json",
+              "label": "Tags",
+            },
+          ],
+          "label": "Général",
+        },
+        {
+          "fields": [
+            {
+              "field": "$.data.images.downsized.url",
+              "format": "image",
+              "label": "Downsized url",
+            },
+            {
+              "field": "$.data.images.downsized.webp",
+              "format": "image",
+              "label": "Downsized webp",
+            },
+            {
+              "field": "$.data.images.downsized.frames",
+              "format": "text",
+              "label": "Downsized frames",
+            },
+            {
+              "field": "$.data.images.downsized.height",
+              "format": "text",
+              "label": "Downsized height",
+            },
+            {
+              "field": "$.data.images.downsized.mp4",
+              "format": "link",
+              "label": "Downsized mp4",
+            },
+            {
+              "field": "$.data.images.downsized.mp4_size",
+              "format": "text",
+              "label": "Downsized mp4 size",
+            },
+            {
+              "field": "$.data.images.downsized.size",
+              "format": "text",
+              "label": "Downsized size",
+            },
+            {
+              "field": "$.data.images.downsized.webp_size",
+              "format": "text",
+              "label": "Downsized webp size",
+            },
+          ],
+          "label": "Images",
+        },
+        {
+          "fields": [
+            {
+              "field": "$.data.user.avatar_url",
+              "format": "image",
+              "label": "Avatar url",
+            },
+            {
+              "field": "$.data.user.banner_url",
+              "format": "image",
+              "label": "Banner url",
+            },
+            {
+              "field": "$.data.user.display_name",
+              "format": "text",
+              "label": "Display name",
+            },
+            {
+              "field": "$.data.user.profile_url",
+              "format": "link",
+              "label": "Profile url",
+            },
+            {
+              "field": "$.data.user.twitter",
+              "format": "text",
+              "label": "Twitter",
+            },
+            {
+              "field": "$.data.user.username",
+              "format": "text",
+              "label": "Username",
+            },
+          ],
+          "label": "User",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.images.downsized.url",
+          "format": "image",
+          "label": "Image",
+        },
+        {
+          "field": "$.bitly_url",
+          "format": "link",
+          "label": "Bitly url",
+        },
+        {
+          "field": "$.content_url",
+          "format": "link",
+          "label": "Content url",
+        },
+        {
+          "field": "$.create_datetime",
+          "format": "date",
+          "label": "Create datetime",
+        },
+        {
+          "field": "$.embded_url",
+          "format": "link",
+          "label": "Embded url",
+        },
+        {
+          "field": "$.id",
+          "format": "text",
+          "label": "Id",
+        },
+      ],
+      "id": "get-gifs-trending",
+      "items": "$.data",
+      "operation": "GET /gifs/trending",
+      "pagination": {
+        "limit": "limit",
+        "offset": "offset",
+        "style": "offset",
+      },
+      "rowLink": {
+        "page": "get-gifs-gifid",
+        "params": {
+          "gifId": "$.id",
+        },
+      },
+      "total": "$.pagination.total_count",
+      "type": "list",
+    },
+    {
+      "id": "get-gifs-gifid",
+      "operation": "GET /gifs/{gifId}",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$.data.bitly_url",
+              "format": "link",
+              "label": "Bitly url",
+            },
+            {
+              "field": "$.data.content_url",
+              "format": "link",
+              "label": "Content url",
+            },
+            {
+              "field": "$.data.create_datetime",
+              "format": "date",
+              "label": "Create datetime",
+            },
+            {
+              "field": "$.data.embded_url",
+              "format": "link",
+              "label": "Embded url",
+            },
+            {
+              "field": "$.data.id",
+              "format": "text",
+              "label": "Id",
+            },
+            {
+              "field": "$.data.import_datetime",
+              "format": "date",
+              "label": "Import datetime",
+            },
+            {
+              "field": "$.data.rating",
+              "format": "text",
+              "label": "Rating",
+            },
+            {
+              "field": "$.data.slug",
+              "format": "text",
+              "label": "Slug",
+            },
+            {
+              "field": "$.data.source",
+              "format": "link",
+              "label": "Source",
+            },
+            {
+              "field": "$.data.source_post_url",
+              "format": "link",
+              "label": "Source post url",
+            },
+            {
+              "field": "$.data.source_tld",
+              "format": "text",
+              "label": "Source tld",
+            },
+            {
+              "field": "$.data.trending_datetime",
+              "format": "date",
+              "label": "Trending datetime",
+            },
+            {
+              "field": "$.data.type",
+              "format": "text",
+              "label": "Type",
+            },
+            {
+              "field": "$.data.update_datetime",
+              "format": "date",
+              "label": "Update datetime",
+            },
+            {
+              "field": "$.data.url",
+              "format": "link",
+              "label": "Url",
+            },
+            {
+              "field": "$.data.username",
+              "format": "text",
+              "label": "Username",
+            },
+            {
+              "field": "$.data.featured_tags",
+              "format": "json",
+              "label": "Featured tags",
+            },
+            {
+              "field": "$.data.tags",
+              "format": "json",
+              "label": "Tags",
+            },
+          ],
+          "label": "Général",
+        },
+        {
+          "fields": [
+            {
+              "field": "$.data.images.downsized.url",
+              "format": "image",
+              "label": "Downsized url",
+            },
+            {
+              "field": "$.data.images.downsized.webp",
+              "format": "image",
+              "label": "Downsized webp",
+            },
+            {
+              "field": "$.data.images.downsized.frames",
+              "format": "text",
+              "label": "Downsized frames",
+            },
+            {
+              "field": "$.data.images.downsized.height",
+              "format": "text",
+              "label": "Downsized height",
+            },
+            {
+              "field": "$.data.images.downsized.mp4",
+              "format": "link",
+              "label": "Downsized mp4",
+            },
+            {
+              "field": "$.data.images.downsized.mp4_size",
+              "format": "text",
+              "label": "Downsized mp4 size",
+            },
+            {
+              "field": "$.data.images.downsized.size",
+              "format": "text",
+              "label": "Downsized size",
+            },
+            {
+              "field": "$.data.images.downsized.webp_size",
+              "format": "text",
+              "label": "Downsized webp size",
+            },
+          ],
+          "label": "Images",
+        },
+        {
+          "fields": [
+            {
+              "field": "$.data.user.avatar_url",
+              "format": "image",
+              "label": "Avatar url",
+            },
+            {
+              "field": "$.data.user.banner_url",
+              "format": "image",
+              "label": "Banner url",
+            },
+            {
+              "field": "$.data.user.display_name",
+              "format": "text",
+              "label": "Display name",
+            },
+            {
+              "field": "$.data.user.profile_url",
+              "format": "link",
+              "label": "Profile url",
+            },
+            {
+              "field": "$.data.user.twitter",
+              "format": "text",
+              "label": "Twitter",
+            },
+            {
+              "field": "$.data.user.username",
+              "format": "text",
+              "label": "Username",
+            },
+          ],
+          "label": "User",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "id": "get-stickers-random",
+      "operation": "GET /stickers/random",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$.data.bitly_url",
+              "format": "link",
+              "label": "Bitly url",
+            },
+            {
+              "field": "$.data.content_url",
+              "format": "link",
+              "label": "Content url",
+            },
+            {
+              "field": "$.data.create_datetime",
+              "format": "date",
+              "label": "Create datetime",
+            },
+            {
+              "field": "$.data.embded_url",
+              "format": "link",
+              "label": "Embded url",
+            },
+            {
+              "field": "$.data.id",
+              "format": "text",
+              "label": "Id",
+            },
+            {
+              "field": "$.data.import_datetime",
+              "format": "date",
+              "label": "Import datetime",
+            },
+            {
+              "field": "$.data.rating",
+              "format": "text",
+              "label": "Rating",
+            },
+            {
+              "field": "$.data.slug",
+              "format": "text",
+              "label": "Slug",
+            },
+            {
+              "field": "$.data.source",
+              "format": "link",
+              "label": "Source",
+            },
+            {
+              "field": "$.data.source_post_url",
+              "format": "link",
+              "label": "Source post url",
+            },
+            {
+              "field": "$.data.source_tld",
+              "format": "text",
+              "label": "Source tld",
+            },
+            {
+              "field": "$.data.trending_datetime",
+              "format": "date",
+              "label": "Trending datetime",
+            },
+            {
+              "field": "$.data.type",
+              "format": "text",
+              "label": "Type",
+            },
+            {
+              "field": "$.data.update_datetime",
+              "format": "date",
+              "label": "Update datetime",
+            },
+            {
+              "field": "$.data.url",
+              "format": "link",
+              "label": "Url",
+            },
+            {
+              "field": "$.data.username",
+              "format": "text",
+              "label": "Username",
+            },
+            {
+              "field": "$.data.featured_tags",
+              "format": "json",
+              "label": "Featured tags",
+            },
+            {
+              "field": "$.data.tags",
+              "format": "json",
+              "label": "Tags",
+            },
+          ],
+          "label": "Général",
+        },
+        {
+          "fields": [
+            {
+              "field": "$.data.images.downsized.url",
+              "format": "image",
+              "label": "Downsized url",
+            },
+            {
+              "field": "$.data.images.downsized.webp",
+              "format": "image",
+              "label": "Downsized webp",
+            },
+            {
+              "field": "$.data.images.downsized.frames",
+              "format": "text",
+              "label": "Downsized frames",
+            },
+            {
+              "field": "$.data.images.downsized.height",
+              "format": "text",
+              "label": "Downsized height",
+            },
+            {
+              "field": "$.data.images.downsized.mp4",
+              "format": "link",
+              "label": "Downsized mp4",
+            },
+            {
+              "field": "$.data.images.downsized.mp4_size",
+              "format": "text",
+              "label": "Downsized mp4 size",
+            },
+            {
+              "field": "$.data.images.downsized.size",
+              "format": "text",
+              "label": "Downsized size",
+            },
+            {
+              "field": "$.data.images.downsized.webp_size",
+              "format": "text",
+              "label": "Downsized webp size",
+            },
+          ],
+          "label": "Images",
+        },
+        {
+          "fields": [
+            {
+              "field": "$.data.user.avatar_url",
+              "format": "image",
+              "label": "Avatar url",
+            },
+            {
+              "field": "$.data.user.banner_url",
+              "format": "image",
+              "label": "Banner url",
+            },
+            {
+              "field": "$.data.user.display_name",
+              "format": "text",
+              "label": "Display name",
+            },
+            {
+              "field": "$.data.user.profile_url",
+              "format": "link",
+              "label": "Profile url",
+            },
+            {
+              "field": "$.data.user.twitter",
+              "format": "text",
+              "label": "Twitter",
+            },
+            {
+              "field": "$.data.user.username",
+              "format": "text",
+              "label": "Username",
+            },
+          ],
+          "label": "User",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.images.downsized.url",
+          "format": "image",
+          "label": "Image",
+        },
+        {
+          "field": "$.bitly_url",
+          "format": "link",
+          "label": "Bitly url",
+        },
+        {
+          "field": "$.content_url",
+          "format": "link",
+          "label": "Content url",
+        },
+        {
+          "field": "$.create_datetime",
+          "format": "date",
+          "label": "Create datetime",
+        },
+        {
+          "field": "$.embded_url",
+          "format": "link",
+          "label": "Embded url",
+        },
+        {
+          "field": "$.id",
+          "format": "text",
+          "label": "Id",
+        },
+      ],
+      "id": "get-stickers-search",
+      "items": "$.data",
+      "operation": "GET /stickers/search",
+      "pagination": {
+        "limit": "limit",
+        "offset": "offset",
+        "style": "offset",
+      },
+      "total": "$.pagination.total_count",
+      "type": "list",
+    },
+    {
+      "id": "get-stickers-translate",
+      "operation": "GET /stickers/translate",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$.data.bitly_url",
+              "format": "link",
+              "label": "Bitly url",
+            },
+            {
+              "field": "$.data.content_url",
+              "format": "link",
+              "label": "Content url",
+            },
+            {
+              "field": "$.data.create_datetime",
+              "format": "date",
+              "label": "Create datetime",
+            },
+            {
+              "field": "$.data.embded_url",
+              "format": "link",
+              "label": "Embded url",
+            },
+            {
+              "field": "$.data.id",
+              "format": "text",
+              "label": "Id",
+            },
+            {
+              "field": "$.data.import_datetime",
+              "format": "date",
+              "label": "Import datetime",
+            },
+            {
+              "field": "$.data.rating",
+              "format": "text",
+              "label": "Rating",
+            },
+            {
+              "field": "$.data.slug",
+              "format": "text",
+              "label": "Slug",
+            },
+            {
+              "field": "$.data.source",
+              "format": "link",
+              "label": "Source",
+            },
+            {
+              "field": "$.data.source_post_url",
+              "format": "link",
+              "label": "Source post url",
+            },
+            {
+              "field": "$.data.source_tld",
+              "format": "text",
+              "label": "Source tld",
+            },
+            {
+              "field": "$.data.trending_datetime",
+              "format": "date",
+              "label": "Trending datetime",
+            },
+            {
+              "field": "$.data.type",
+              "format": "text",
+              "label": "Type",
+            },
+            {
+              "field": "$.data.update_datetime",
+              "format": "date",
+              "label": "Update datetime",
+            },
+            {
+              "field": "$.data.url",
+              "format": "link",
+              "label": "Url",
+            },
+            {
+              "field": "$.data.username",
+              "format": "text",
+              "label": "Username",
+            },
+            {
+              "field": "$.data.featured_tags",
+              "format": "json",
+              "label": "Featured tags",
+            },
+            {
+              "field": "$.data.tags",
+              "format": "json",
+              "label": "Tags",
+            },
+          ],
+          "label": "Général",
+        },
+        {
+          "fields": [
+            {
+              "field": "$.data.images.downsized.url",
+              "format": "image",
+              "label": "Downsized url",
+            },
+            {
+              "field": "$.data.images.downsized.webp",
+              "format": "image",
+              "label": "Downsized webp",
+            },
+            {
+              "field": "$.data.images.downsized.frames",
+              "format": "text",
+              "label": "Downsized frames",
+            },
+            {
+              "field": "$.data.images.downsized.height",
+              "format": "text",
+              "label": "Downsized height",
+            },
+            {
+              "field": "$.data.images.downsized.mp4",
+              "format": "link",
+              "label": "Downsized mp4",
+            },
+            {
+              "field": "$.data.images.downsized.mp4_size",
+              "format": "text",
+              "label": "Downsized mp4 size",
+            },
+            {
+              "field": "$.data.images.downsized.size",
+              "format": "text",
+              "label": "Downsized size",
+            },
+            {
+              "field": "$.data.images.downsized.webp_size",
+              "format": "text",
+              "label": "Downsized webp size",
+            },
+          ],
+          "label": "Images",
+        },
+        {
+          "fields": [
+            {
+              "field": "$.data.user.avatar_url",
+              "format": "image",
+              "label": "Avatar url",
+            },
+            {
+              "field": "$.data.user.banner_url",
+              "format": "image",
+              "label": "Banner url",
+            },
+            {
+              "field": "$.data.user.display_name",
+              "format": "text",
+              "label": "Display name",
+            },
+            {
+              "field": "$.data.user.profile_url",
+              "format": "link",
+              "label": "Profile url",
+            },
+            {
+              "field": "$.data.user.twitter",
+              "format": "text",
+              "label": "Twitter",
+            },
+            {
+              "field": "$.data.user.username",
+              "format": "text",
+              "label": "Username",
+            },
+          ],
+          "label": "User",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.images.downsized.url",
+          "format": "image",
+          "label": "Image",
+        },
+        {
+          "field": "$.bitly_url",
+          "format": "link",
+          "label": "Bitly url",
+        },
+        {
+          "field": "$.content_url",
+          "format": "link",
+          "label": "Content url",
+        },
+        {
+          "field": "$.create_datetime",
+          "format": "date",
+          "label": "Create datetime",
+        },
+        {
+          "field": "$.embded_url",
+          "format": "link",
+          "label": "Embded url",
+        },
+        {
+          "field": "$.id",
+          "format": "text",
+          "label": "Id",
+        },
+      ],
+      "id": "get-stickers-trending",
+      "items": "$.data",
+      "operation": "GET /stickers/trending",
+      "pagination": {
+        "limit": "limit",
+        "offset": "offset",
+        "style": "offset",
+      },
+      "total": "$.pagination.total_count",
+      "type": "list",
+    },
+  ],
+  "version": 1,
+}
+`;
+
+exports[`buildDefaultConfig — specs d’exemple > pokeapi : config valide, cohérente et stable 1`] = `
+{
+  "api": {
+    "baseUrl": "https://pokeapi.co",
+  },
+  "auth": {
+    "type": "none",
+  },
+  "name": "pokeapi",
+  "navigation": [
+    {
+      "label": "Ability",
+      "page": "get-ability",
+    },
+    {
+      "label": "Berry firmness",
+      "page": "get-berry-firmness",
+    },
+    {
+      "label": "Berry flavor",
+      "page": "get-berry-flavor",
+    },
+    {
+      "label": "Berry",
+      "page": "get-berry",
+    },
+    {
+      "label": "Characteristic",
+      "page": "get-characteristic",
+    },
+    {
+      "label": "Contest effect",
+      "page": "get-contest-effect",
+    },
+    {
+      "label": "Contest type",
+      "page": "get-contest-type",
+    },
+    {
+      "label": "Egg group",
+      "page": "get-egg-group",
+    },
+    {
+      "label": "Encounter condition value",
+      "page": "get-encounter-condition-value",
+    },
+    {
+      "label": "Encounter condition",
+      "page": "get-encounter-condition",
+    },
+    {
+      "label": "Encounter method",
+      "page": "get-encounter-method",
+    },
+    {
+      "label": "Evolution chain",
+      "page": "get-evolution-chain",
+    },
+    {
+      "label": "Evolution trigger",
+      "page": "get-evolution-trigger",
+    },
+    {
+      "label": "Gender",
+      "page": "get-gender",
+    },
+    {
+      "label": "Generation",
+      "page": "get-generation",
+    },
+    {
+      "label": "Growth rate",
+      "page": "get-growth-rate",
+    },
+    {
+      "label": "Item attribute",
+      "page": "get-item-attribute",
+    },
+    {
+      "label": "Item category",
+      "page": "get-item-category",
+    },
+    {
+      "label": "Item fling effect",
+      "page": "get-item-fling-effect",
+    },
+    {
+      "label": "Item pocket",
+      "page": "get-item-pocket",
+    },
+    {
+      "label": "Item",
+      "page": "get-item",
+    },
+    {
+      "label": "Language",
+      "page": "get-language",
+    },
+    {
+      "label": "Location area",
+      "page": "get-location-area",
+    },
+    {
+      "label": "Location",
+      "page": "get-location",
+    },
+    {
+      "label": "Machine",
+      "page": "get-machine",
+    },
+    {
+      "label": "Move ailment",
+      "page": "get-move-ailment",
+    },
+    {
+      "label": "Move battle style",
+      "page": "get-move-battle-style",
+    },
+    {
+      "label": "Move category",
+      "page": "get-move-category",
+    },
+    {
+      "label": "Move damage class",
+      "page": "get-move-damage-class",
+    },
+    {
+      "label": "Move learn method",
+      "page": "get-move-learn-method",
+    },
+    {
+      "label": "Move target",
+      "page": "get-move-target",
+    },
+    {
+      "label": "Move",
+      "page": "get-move",
+    },
+    {
+      "label": "Nature",
+      "page": "get-nature",
+    },
+    {
+      "label": "Pal park area",
+      "page": "get-pal-park-area",
+    },
+    {
+      "label": "Pokeathlon stat",
+      "page": "get-pokeathlon-stat",
+    },
+    {
+      "label": "Pokedex",
+      "page": "get-pokedex",
+    },
+    {
+      "label": "Pokemon color",
+      "page": "get-pokemon-color",
+    },
+    {
+      "label": "Pokemon form",
+      "page": "get-pokemon-form",
+    },
+    {
+      "label": "Pokemon habitat",
+      "page": "get-pokemon-habitat",
+    },
+    {
+      "label": "Pokemon shape",
+      "page": "get-pokemon-shape",
+    },
+    {
+      "label": "Pokemon species",
+      "page": "get-pokemon-species",
+    },
+    {
+      "label": "Pokemon",
+      "page": "get-pokemon",
+    },
+    {
+      "label": "Region",
+      "page": "get-region",
+    },
+    {
+      "label": "Stat",
+      "page": "get-stat",
+    },
+    {
+      "label": "Super contest effect",
+      "page": "get-super-contest-effect",
+    },
+    {
+      "label": "Type",
+      "page": "get-type",
+    },
+    {
+      "label": "Version group",
+      "page": "get-version-group",
+    },
+    {
+      "label": "Version",
+      "page": "get-version",
+    },
+  ],
+  "pages": [
+    {
+      "columns": [
+        {
+          "field": "$.name",
+          "format": "text",
+          "label": "Nom",
+        },
+        {
+          "field": "$.url",
+          "format": "link",
+          "label": "URL",
+        },
+      ],
+      "id": "get-ability",
+      "items": "$.results",
+      "operation": "GET /api/v2/ability/",
+      "pagination": {
+        "limit": "limit",
+        "offset": "offset",
+        "style": "offset",
+      },
+      "rowLink": {
+        "page": "get-ability-id",
+        "params": {
+          "id": "$.name",
+        },
+      },
+      "total": "$.count",
+      "type": "list",
+    },
+    {
+      "id": "get-ability-id",
+      "operation": "GET /api/v2/ability/{id}/",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$",
+              "format": "json",
+              "label": "Réponse",
+            },
+          ],
+          "label": "Réponse",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.name",
+          "format": "text",
+          "label": "Nom",
+        },
+        {
+          "field": "$.url",
+          "format": "link",
+          "label": "URL",
+        },
+      ],
+      "id": "get-berry-firmness",
+      "items": "$.results",
+      "operation": "GET /api/v2/berry-firmness/",
+      "pagination": {
+        "limit": "limit",
+        "offset": "offset",
+        "style": "offset",
+      },
+      "rowLink": {
+        "page": "get-berry-firmness-id",
+        "params": {
+          "id": "$.name",
+        },
+      },
+      "total": "$.count",
+      "type": "list",
+    },
+    {
+      "id": "get-berry-firmness-id",
+      "operation": "GET /api/v2/berry-firmness/{id}/",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$",
+              "format": "json",
+              "label": "Réponse",
+            },
+          ],
+          "label": "Réponse",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.name",
+          "format": "text",
+          "label": "Nom",
+        },
+        {
+          "field": "$.url",
+          "format": "link",
+          "label": "URL",
+        },
+      ],
+      "id": "get-berry-flavor",
+      "items": "$.results",
+      "operation": "GET /api/v2/berry-flavor/",
+      "pagination": {
+        "limit": "limit",
+        "offset": "offset",
+        "style": "offset",
+      },
+      "rowLink": {
+        "page": "get-berry-flavor-id",
+        "params": {
+          "id": "$.name",
+        },
+      },
+      "total": "$.count",
+      "type": "list",
+    },
+    {
+      "id": "get-berry-flavor-id",
+      "operation": "GET /api/v2/berry-flavor/{id}/",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$",
+              "format": "json",
+              "label": "Réponse",
+            },
+          ],
+          "label": "Réponse",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.name",
+          "format": "text",
+          "label": "Nom",
+        },
+        {
+          "field": "$.url",
+          "format": "link",
+          "label": "URL",
+        },
+      ],
+      "id": "get-berry",
+      "items": "$.results",
+      "operation": "GET /api/v2/berry/",
+      "pagination": {
+        "limit": "limit",
+        "offset": "offset",
+        "style": "offset",
+      },
+      "rowLink": {
+        "page": "get-berry-id",
+        "params": {
+          "id": "$.name",
+        },
+      },
+      "total": "$.count",
+      "type": "list",
+    },
+    {
+      "id": "get-berry-id",
+      "operation": "GET /api/v2/berry/{id}/",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$",
+              "format": "json",
+              "label": "Réponse",
+            },
+          ],
+          "label": "Réponse",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.name",
+          "format": "text",
+          "label": "Nom",
+        },
+        {
+          "field": "$.url",
+          "format": "link",
+          "label": "URL",
+        },
+      ],
+      "id": "get-characteristic",
+      "items": "$.results",
+      "operation": "GET /api/v2/characteristic/",
+      "pagination": {
+        "limit": "limit",
+        "offset": "offset",
+        "style": "offset",
+      },
+      "rowLink": {
+        "page": "get-characteristic-id",
+        "params": {
+          "id": "$.name",
+        },
+      },
+      "total": "$.count",
+      "type": "list",
+    },
+    {
+      "id": "get-characteristic-id",
+      "operation": "GET /api/v2/characteristic/{id}/",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$",
+              "format": "json",
+              "label": "Réponse",
+            },
+          ],
+          "label": "Réponse",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.name",
+          "format": "text",
+          "label": "Nom",
+        },
+        {
+          "field": "$.url",
+          "format": "link",
+          "label": "URL",
+        },
+      ],
+      "id": "get-contest-effect",
+      "items": "$.results",
+      "operation": "GET /api/v2/contest-effect/",
+      "pagination": {
+        "limit": "limit",
+        "offset": "offset",
+        "style": "offset",
+      },
+      "rowLink": {
+        "page": "get-contest-effect-id",
+        "params": {
+          "id": "$.name",
+        },
+      },
+      "total": "$.count",
+      "type": "list",
+    },
+    {
+      "id": "get-contest-effect-id",
+      "operation": "GET /api/v2/contest-effect/{id}/",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$",
+              "format": "json",
+              "label": "Réponse",
+            },
+          ],
+          "label": "Réponse",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.name",
+          "format": "text",
+          "label": "Nom",
+        },
+        {
+          "field": "$.url",
+          "format": "link",
+          "label": "URL",
+        },
+      ],
+      "id": "get-contest-type",
+      "items": "$.results",
+      "operation": "GET /api/v2/contest-type/",
+      "pagination": {
+        "limit": "limit",
+        "offset": "offset",
+        "style": "offset",
+      },
+      "rowLink": {
+        "page": "get-contest-type-id",
+        "params": {
+          "id": "$.name",
+        },
+      },
+      "total": "$.count",
+      "type": "list",
+    },
+    {
+      "id": "get-contest-type-id",
+      "operation": "GET /api/v2/contest-type/{id}/",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$",
+              "format": "json",
+              "label": "Réponse",
+            },
+          ],
+          "label": "Réponse",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.name",
+          "format": "text",
+          "label": "Nom",
+        },
+        {
+          "field": "$.url",
+          "format": "link",
+          "label": "URL",
+        },
+      ],
+      "id": "get-egg-group",
+      "items": "$.results",
+      "operation": "GET /api/v2/egg-group/",
+      "pagination": {
+        "limit": "limit",
+        "offset": "offset",
+        "style": "offset",
+      },
+      "rowLink": {
+        "page": "get-egg-group-id",
+        "params": {
+          "id": "$.name",
+        },
+      },
+      "total": "$.count",
+      "type": "list",
+    },
+    {
+      "id": "get-egg-group-id",
+      "operation": "GET /api/v2/egg-group/{id}/",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$",
+              "format": "json",
+              "label": "Réponse",
+            },
+          ],
+          "label": "Réponse",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.name",
+          "format": "text",
+          "label": "Nom",
+        },
+        {
+          "field": "$.url",
+          "format": "link",
+          "label": "URL",
+        },
+      ],
+      "id": "get-encounter-condition-value",
+      "items": "$.results",
+      "operation": "GET /api/v2/encounter-condition-value/",
+      "pagination": {
+        "limit": "limit",
+        "offset": "offset",
+        "style": "offset",
+      },
+      "rowLink": {
+        "page": "get-encounter-condition-value-id",
+        "params": {
+          "id": "$.name",
+        },
+      },
+      "total": "$.count",
+      "type": "list",
+    },
+    {
+      "id": "get-encounter-condition-value-id",
+      "operation": "GET /api/v2/encounter-condition-value/{id}/",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$",
+              "format": "json",
+              "label": "Réponse",
+            },
+          ],
+          "label": "Réponse",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.name",
+          "format": "text",
+          "label": "Nom",
+        },
+        {
+          "field": "$.url",
+          "format": "link",
+          "label": "URL",
+        },
+      ],
+      "id": "get-encounter-condition",
+      "items": "$.results",
+      "operation": "GET /api/v2/encounter-condition/",
+      "pagination": {
+        "limit": "limit",
+        "offset": "offset",
+        "style": "offset",
+      },
+      "rowLink": {
+        "page": "get-encounter-condition-id",
+        "params": {
+          "id": "$.name",
+        },
+      },
+      "total": "$.count",
+      "type": "list",
+    },
+    {
+      "id": "get-encounter-condition-id",
+      "operation": "GET /api/v2/encounter-condition/{id}/",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$",
+              "format": "json",
+              "label": "Réponse",
+            },
+          ],
+          "label": "Réponse",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.name",
+          "format": "text",
+          "label": "Nom",
+        },
+        {
+          "field": "$.url",
+          "format": "link",
+          "label": "URL",
+        },
+      ],
+      "id": "get-encounter-method",
+      "items": "$.results",
+      "operation": "GET /api/v2/encounter-method/",
+      "pagination": {
+        "limit": "limit",
+        "offset": "offset",
+        "style": "offset",
+      },
+      "rowLink": {
+        "page": "get-encounter-method-id",
+        "params": {
+          "id": "$.name",
+        },
+      },
+      "total": "$.count",
+      "type": "list",
+    },
+    {
+      "id": "get-encounter-method-id",
+      "operation": "GET /api/v2/encounter-method/{id}/",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$",
+              "format": "json",
+              "label": "Réponse",
+            },
+          ],
+          "label": "Réponse",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.name",
+          "format": "text",
+          "label": "Nom",
+        },
+        {
+          "field": "$.url",
+          "format": "link",
+          "label": "URL",
+        },
+      ],
+      "id": "get-evolution-chain",
+      "items": "$.results",
+      "operation": "GET /api/v2/evolution-chain/",
+      "pagination": {
+        "limit": "limit",
+        "offset": "offset",
+        "style": "offset",
+      },
+      "rowLink": {
+        "page": "get-evolution-chain-id",
+        "params": {
+          "id": "$.name",
+        },
+      },
+      "total": "$.count",
+      "type": "list",
+    },
+    {
+      "id": "get-evolution-chain-id",
+      "operation": "GET /api/v2/evolution-chain/{id}/",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$",
+              "format": "json",
+              "label": "Réponse",
+            },
+          ],
+          "label": "Réponse",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.name",
+          "format": "text",
+          "label": "Nom",
+        },
+        {
+          "field": "$.url",
+          "format": "link",
+          "label": "URL",
+        },
+      ],
+      "id": "get-evolution-trigger",
+      "items": "$.results",
+      "operation": "GET /api/v2/evolution-trigger/",
+      "pagination": {
+        "limit": "limit",
+        "offset": "offset",
+        "style": "offset",
+      },
+      "rowLink": {
+        "page": "get-evolution-trigger-id",
+        "params": {
+          "id": "$.name",
+        },
+      },
+      "total": "$.count",
+      "type": "list",
+    },
+    {
+      "id": "get-evolution-trigger-id",
+      "operation": "GET /api/v2/evolution-trigger/{id}/",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$",
+              "format": "json",
+              "label": "Réponse",
+            },
+          ],
+          "label": "Réponse",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.name",
+          "format": "text",
+          "label": "Nom",
+        },
+        {
+          "field": "$.url",
+          "format": "link",
+          "label": "URL",
+        },
+      ],
+      "id": "get-gender",
+      "items": "$.results",
+      "operation": "GET /api/v2/gender/",
+      "pagination": {
+        "limit": "limit",
+        "offset": "offset",
+        "style": "offset",
+      },
+      "rowLink": {
+        "page": "get-gender-id",
+        "params": {
+          "id": "$.name",
+        },
+      },
+      "total": "$.count",
+      "type": "list",
+    },
+    {
+      "id": "get-gender-id",
+      "operation": "GET /api/v2/gender/{id}/",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$",
+              "format": "json",
+              "label": "Réponse",
+            },
+          ],
+          "label": "Réponse",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.name",
+          "format": "text",
+          "label": "Nom",
+        },
+        {
+          "field": "$.url",
+          "format": "link",
+          "label": "URL",
+        },
+      ],
+      "id": "get-generation",
+      "items": "$.results",
+      "operation": "GET /api/v2/generation/",
+      "pagination": {
+        "limit": "limit",
+        "offset": "offset",
+        "style": "offset",
+      },
+      "rowLink": {
+        "page": "get-generation-id",
+        "params": {
+          "id": "$.name",
+        },
+      },
+      "total": "$.count",
+      "type": "list",
+    },
+    {
+      "id": "get-generation-id",
+      "operation": "GET /api/v2/generation/{id}/",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$",
+              "format": "json",
+              "label": "Réponse",
+            },
+          ],
+          "label": "Réponse",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.name",
+          "format": "text",
+          "label": "Nom",
+        },
+        {
+          "field": "$.url",
+          "format": "link",
+          "label": "URL",
+        },
+      ],
+      "id": "get-growth-rate",
+      "items": "$.results",
+      "operation": "GET /api/v2/growth-rate/",
+      "pagination": {
+        "limit": "limit",
+        "offset": "offset",
+        "style": "offset",
+      },
+      "rowLink": {
+        "page": "get-growth-rate-id",
+        "params": {
+          "id": "$.name",
+        },
+      },
+      "total": "$.count",
+      "type": "list",
+    },
+    {
+      "id": "get-growth-rate-id",
+      "operation": "GET /api/v2/growth-rate/{id}/",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$",
+              "format": "json",
+              "label": "Réponse",
+            },
+          ],
+          "label": "Réponse",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.name",
+          "format": "text",
+          "label": "Nom",
+        },
+        {
+          "field": "$.url",
+          "format": "link",
+          "label": "URL",
+        },
+      ],
+      "id": "get-item-attribute",
+      "items": "$.results",
+      "operation": "GET /api/v2/item-attribute/",
+      "pagination": {
+        "limit": "limit",
+        "offset": "offset",
+        "style": "offset",
+      },
+      "rowLink": {
+        "page": "get-item-attribute-id",
+        "params": {
+          "id": "$.name",
+        },
+      },
+      "total": "$.count",
+      "type": "list",
+    },
+    {
+      "id": "get-item-attribute-id",
+      "operation": "GET /api/v2/item-attribute/{id}/",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$",
+              "format": "json",
+              "label": "Réponse",
+            },
+          ],
+          "label": "Réponse",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.name",
+          "format": "text",
+          "label": "Nom",
+        },
+        {
+          "field": "$.url",
+          "format": "link",
+          "label": "URL",
+        },
+      ],
+      "id": "get-item-category",
+      "items": "$.results",
+      "operation": "GET /api/v2/item-category/",
+      "pagination": {
+        "limit": "limit",
+        "offset": "offset",
+        "style": "offset",
+      },
+      "rowLink": {
+        "page": "get-item-category-id",
+        "params": {
+          "id": "$.name",
+        },
+      },
+      "total": "$.count",
+      "type": "list",
+    },
+    {
+      "id": "get-item-category-id",
+      "operation": "GET /api/v2/item-category/{id}/",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$",
+              "format": "json",
+              "label": "Réponse",
+            },
+          ],
+          "label": "Réponse",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.name",
+          "format": "text",
+          "label": "Nom",
+        },
+        {
+          "field": "$.url",
+          "format": "link",
+          "label": "URL",
+        },
+      ],
+      "id": "get-item-fling-effect",
+      "items": "$.results",
+      "operation": "GET /api/v2/item-fling-effect/",
+      "pagination": {
+        "limit": "limit",
+        "offset": "offset",
+        "style": "offset",
+      },
+      "rowLink": {
+        "page": "get-item-fling-effect-id",
+        "params": {
+          "id": "$.name",
+        },
+      },
+      "total": "$.count",
+      "type": "list",
+    },
+    {
+      "id": "get-item-fling-effect-id",
+      "operation": "GET /api/v2/item-fling-effect/{id}/",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$",
+              "format": "json",
+              "label": "Réponse",
+            },
+          ],
+          "label": "Réponse",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.name",
+          "format": "text",
+          "label": "Nom",
+        },
+        {
+          "field": "$.url",
+          "format": "link",
+          "label": "URL",
+        },
+      ],
+      "id": "get-item-pocket",
+      "items": "$.results",
+      "operation": "GET /api/v2/item-pocket/",
+      "pagination": {
+        "limit": "limit",
+        "offset": "offset",
+        "style": "offset",
+      },
+      "rowLink": {
+        "page": "get-item-pocket-id",
+        "params": {
+          "id": "$.name",
+        },
+      },
+      "total": "$.count",
+      "type": "list",
+    },
+    {
+      "id": "get-item-pocket-id",
+      "operation": "GET /api/v2/item-pocket/{id}/",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$",
+              "format": "json",
+              "label": "Réponse",
+            },
+          ],
+          "label": "Réponse",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.name",
+          "format": "text",
+          "label": "Nom",
+        },
+        {
+          "field": "$.url",
+          "format": "link",
+          "label": "URL",
+        },
+      ],
+      "id": "get-item",
+      "items": "$.results",
+      "operation": "GET /api/v2/item/",
+      "pagination": {
+        "limit": "limit",
+        "offset": "offset",
+        "style": "offset",
+      },
+      "rowLink": {
+        "page": "get-item-id",
+        "params": {
+          "id": "$.name",
+        },
+      },
+      "total": "$.count",
+      "type": "list",
+    },
+    {
+      "id": "get-item-id",
+      "operation": "GET /api/v2/item/{id}/",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$",
+              "format": "json",
+              "label": "Réponse",
+            },
+          ],
+          "label": "Réponse",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.name",
+          "format": "text",
+          "label": "Nom",
+        },
+        {
+          "field": "$.url",
+          "format": "link",
+          "label": "URL",
+        },
+      ],
+      "id": "get-language",
+      "items": "$.results",
+      "operation": "GET /api/v2/language/",
+      "pagination": {
+        "limit": "limit",
+        "offset": "offset",
+        "style": "offset",
+      },
+      "rowLink": {
+        "page": "get-language-id",
+        "params": {
+          "id": "$.name",
+        },
+      },
+      "total": "$.count",
+      "type": "list",
+    },
+    {
+      "id": "get-language-id",
+      "operation": "GET /api/v2/language/{id}/",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$",
+              "format": "json",
+              "label": "Réponse",
+            },
+          ],
+          "label": "Réponse",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.name",
+          "format": "text",
+          "label": "Nom",
+        },
+        {
+          "field": "$.url",
+          "format": "link",
+          "label": "URL",
+        },
+      ],
+      "id": "get-location-area",
+      "items": "$.results",
+      "operation": "GET /api/v2/location-area/",
+      "pagination": {
+        "limit": "limit",
+        "offset": "offset",
+        "style": "offset",
+      },
+      "rowLink": {
+        "page": "get-location-area-id",
+        "params": {
+          "id": "$.name",
+        },
+      },
+      "total": "$.count",
+      "type": "list",
+    },
+    {
+      "id": "get-location-area-id",
+      "operation": "GET /api/v2/location-area/{id}/",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$",
+              "format": "json",
+              "label": "Réponse",
+            },
+          ],
+          "label": "Réponse",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.name",
+          "format": "text",
+          "label": "Nom",
+        },
+        {
+          "field": "$.url",
+          "format": "link",
+          "label": "URL",
+        },
+      ],
+      "id": "get-location",
+      "items": "$.results",
+      "operation": "GET /api/v2/location/",
+      "pagination": {
+        "limit": "limit",
+        "offset": "offset",
+        "style": "offset",
+      },
+      "rowLink": {
+        "page": "get-location-id",
+        "params": {
+          "id": "$.name",
+        },
+      },
+      "total": "$.count",
+      "type": "list",
+    },
+    {
+      "id": "get-location-id",
+      "operation": "GET /api/v2/location/{id}/",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$",
+              "format": "json",
+              "label": "Réponse",
+            },
+          ],
+          "label": "Réponse",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.name",
+          "format": "text",
+          "label": "Nom",
+        },
+        {
+          "field": "$.url",
+          "format": "link",
+          "label": "URL",
+        },
+      ],
+      "id": "get-machine",
+      "items": "$.results",
+      "operation": "GET /api/v2/machine/",
+      "pagination": {
+        "limit": "limit",
+        "offset": "offset",
+        "style": "offset",
+      },
+      "rowLink": {
+        "page": "get-machine-id",
+        "params": {
+          "id": "$.name",
+        },
+      },
+      "total": "$.count",
+      "type": "list",
+    },
+    {
+      "id": "get-machine-id",
+      "operation": "GET /api/v2/machine/{id}/",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$",
+              "format": "json",
+              "label": "Réponse",
+            },
+          ],
+          "label": "Réponse",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.name",
+          "format": "text",
+          "label": "Nom",
+        },
+        {
+          "field": "$.url",
+          "format": "link",
+          "label": "URL",
+        },
+      ],
+      "id": "get-move-ailment",
+      "items": "$.results",
+      "operation": "GET /api/v2/move-ailment/",
+      "pagination": {
+        "limit": "limit",
+        "offset": "offset",
+        "style": "offset",
+      },
+      "rowLink": {
+        "page": "get-move-ailment-id",
+        "params": {
+          "id": "$.name",
+        },
+      },
+      "total": "$.count",
+      "type": "list",
+    },
+    {
+      "id": "get-move-ailment-id",
+      "operation": "GET /api/v2/move-ailment/{id}/",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$",
+              "format": "json",
+              "label": "Réponse",
+            },
+          ],
+          "label": "Réponse",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.name",
+          "format": "text",
+          "label": "Nom",
+        },
+        {
+          "field": "$.url",
+          "format": "link",
+          "label": "URL",
+        },
+      ],
+      "id": "get-move-battle-style",
+      "items": "$.results",
+      "operation": "GET /api/v2/move-battle-style/",
+      "pagination": {
+        "limit": "limit",
+        "offset": "offset",
+        "style": "offset",
+      },
+      "rowLink": {
+        "page": "get-move-battle-style-id",
+        "params": {
+          "id": "$.name",
+        },
+      },
+      "total": "$.count",
+      "type": "list",
+    },
+    {
+      "id": "get-move-battle-style-id",
+      "operation": "GET /api/v2/move-battle-style/{id}/",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$",
+              "format": "json",
+              "label": "Réponse",
+            },
+          ],
+          "label": "Réponse",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.name",
+          "format": "text",
+          "label": "Nom",
+        },
+        {
+          "field": "$.url",
+          "format": "link",
+          "label": "URL",
+        },
+      ],
+      "id": "get-move-category",
+      "items": "$.results",
+      "operation": "GET /api/v2/move-category/",
+      "pagination": {
+        "limit": "limit",
+        "offset": "offset",
+        "style": "offset",
+      },
+      "rowLink": {
+        "page": "get-move-category-id",
+        "params": {
+          "id": "$.name",
+        },
+      },
+      "total": "$.count",
+      "type": "list",
+    },
+    {
+      "id": "get-move-category-id",
+      "operation": "GET /api/v2/move-category/{id}/",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$",
+              "format": "json",
+              "label": "Réponse",
+            },
+          ],
+          "label": "Réponse",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.name",
+          "format": "text",
+          "label": "Nom",
+        },
+        {
+          "field": "$.url",
+          "format": "link",
+          "label": "URL",
+        },
+      ],
+      "id": "get-move-damage-class",
+      "items": "$.results",
+      "operation": "GET /api/v2/move-damage-class/",
+      "pagination": {
+        "limit": "limit",
+        "offset": "offset",
+        "style": "offset",
+      },
+      "rowLink": {
+        "page": "get-move-damage-class-id",
+        "params": {
+          "id": "$.name",
+        },
+      },
+      "total": "$.count",
+      "type": "list",
+    },
+    {
+      "id": "get-move-damage-class-id",
+      "operation": "GET /api/v2/move-damage-class/{id}/",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$",
+              "format": "json",
+              "label": "Réponse",
+            },
+          ],
+          "label": "Réponse",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.name",
+          "format": "text",
+          "label": "Nom",
+        },
+        {
+          "field": "$.url",
+          "format": "link",
+          "label": "URL",
+        },
+      ],
+      "id": "get-move-learn-method",
+      "items": "$.results",
+      "operation": "GET /api/v2/move-learn-method/",
+      "pagination": {
+        "limit": "limit",
+        "offset": "offset",
+        "style": "offset",
+      },
+      "rowLink": {
+        "page": "get-move-learn-method-id",
+        "params": {
+          "id": "$.name",
+        },
+      },
+      "total": "$.count",
+      "type": "list",
+    },
+    {
+      "id": "get-move-learn-method-id",
+      "operation": "GET /api/v2/move-learn-method/{id}/",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$",
+              "format": "json",
+              "label": "Réponse",
+            },
+          ],
+          "label": "Réponse",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.name",
+          "format": "text",
+          "label": "Nom",
+        },
+        {
+          "field": "$.url",
+          "format": "link",
+          "label": "URL",
+        },
+      ],
+      "id": "get-move-target",
+      "items": "$.results",
+      "operation": "GET /api/v2/move-target/",
+      "pagination": {
+        "limit": "limit",
+        "offset": "offset",
+        "style": "offset",
+      },
+      "rowLink": {
+        "page": "get-move-target-id",
+        "params": {
+          "id": "$.name",
+        },
+      },
+      "total": "$.count",
+      "type": "list",
+    },
+    {
+      "id": "get-move-target-id",
+      "operation": "GET /api/v2/move-target/{id}/",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$",
+              "format": "json",
+              "label": "Réponse",
+            },
+          ],
+          "label": "Réponse",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.name",
+          "format": "text",
+          "label": "Nom",
+        },
+        {
+          "field": "$.url",
+          "format": "link",
+          "label": "URL",
+        },
+      ],
+      "id": "get-move",
+      "items": "$.results",
+      "operation": "GET /api/v2/move/",
+      "pagination": {
+        "limit": "limit",
+        "offset": "offset",
+        "style": "offset",
+      },
+      "rowLink": {
+        "page": "get-move-id",
+        "params": {
+          "id": "$.name",
+        },
+      },
+      "total": "$.count",
+      "type": "list",
+    },
+    {
+      "id": "get-move-id",
+      "operation": "GET /api/v2/move/{id}/",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$",
+              "format": "json",
+              "label": "Réponse",
+            },
+          ],
+          "label": "Réponse",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.name",
+          "format": "text",
+          "label": "Nom",
+        },
+        {
+          "field": "$.url",
+          "format": "link",
+          "label": "URL",
+        },
+      ],
+      "id": "get-nature",
+      "items": "$.results",
+      "operation": "GET /api/v2/nature/",
+      "pagination": {
+        "limit": "limit",
+        "offset": "offset",
+        "style": "offset",
+      },
+      "rowLink": {
+        "page": "get-nature-id",
+        "params": {
+          "id": "$.name",
+        },
+      },
+      "total": "$.count",
+      "type": "list",
+    },
+    {
+      "id": "get-nature-id",
+      "operation": "GET /api/v2/nature/{id}/",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$",
+              "format": "json",
+              "label": "Réponse",
+            },
+          ],
+          "label": "Réponse",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.name",
+          "format": "text",
+          "label": "Nom",
+        },
+        {
+          "field": "$.url",
+          "format": "link",
+          "label": "URL",
+        },
+      ],
+      "id": "get-pal-park-area",
+      "items": "$.results",
+      "operation": "GET /api/v2/pal-park-area/",
+      "pagination": {
+        "limit": "limit",
+        "offset": "offset",
+        "style": "offset",
+      },
+      "rowLink": {
+        "page": "get-pal-park-area-id",
+        "params": {
+          "id": "$.name",
+        },
+      },
+      "total": "$.count",
+      "type": "list",
+    },
+    {
+      "id": "get-pal-park-area-id",
+      "operation": "GET /api/v2/pal-park-area/{id}/",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$",
+              "format": "json",
+              "label": "Réponse",
+            },
+          ],
+          "label": "Réponse",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.name",
+          "format": "text",
+          "label": "Nom",
+        },
+        {
+          "field": "$.url",
+          "format": "link",
+          "label": "URL",
+        },
+      ],
+      "id": "get-pokeathlon-stat",
+      "items": "$.results",
+      "operation": "GET /api/v2/pokeathlon-stat/",
+      "pagination": {
+        "limit": "limit",
+        "offset": "offset",
+        "style": "offset",
+      },
+      "rowLink": {
+        "page": "get-pokeathlon-stat-id",
+        "params": {
+          "id": "$.name",
+        },
+      },
+      "total": "$.count",
+      "type": "list",
+    },
+    {
+      "id": "get-pokeathlon-stat-id",
+      "operation": "GET /api/v2/pokeathlon-stat/{id}/",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$",
+              "format": "json",
+              "label": "Réponse",
+            },
+          ],
+          "label": "Réponse",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.name",
+          "format": "text",
+          "label": "Nom",
+        },
+        {
+          "field": "$.url",
+          "format": "link",
+          "label": "URL",
+        },
+      ],
+      "id": "get-pokedex",
+      "items": "$.results",
+      "operation": "GET /api/v2/pokedex/",
+      "pagination": {
+        "limit": "limit",
+        "offset": "offset",
+        "style": "offset",
+      },
+      "rowLink": {
+        "page": "get-pokedex-id",
+        "params": {
+          "id": "$.name",
+        },
+      },
+      "total": "$.count",
+      "type": "list",
+    },
+    {
+      "id": "get-pokedex-id",
+      "operation": "GET /api/v2/pokedex/{id}/",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$",
+              "format": "json",
+              "label": "Réponse",
+            },
+          ],
+          "label": "Réponse",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.name",
+          "format": "text",
+          "label": "Nom",
+        },
+        {
+          "field": "$.url",
+          "format": "link",
+          "label": "URL",
+        },
+      ],
+      "id": "get-pokemon-color",
+      "items": "$.results",
+      "operation": "GET /api/v2/pokemon-color/",
+      "pagination": {
+        "limit": "limit",
+        "offset": "offset",
+        "style": "offset",
+      },
+      "rowLink": {
+        "page": "get-pokemon-color-id",
+        "params": {
+          "id": "$.name",
+        },
+      },
+      "total": "$.count",
+      "type": "list",
+    },
+    {
+      "id": "get-pokemon-color-id",
+      "operation": "GET /api/v2/pokemon-color/{id}/",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$",
+              "format": "json",
+              "label": "Réponse",
+            },
+          ],
+          "label": "Réponse",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.name",
+          "format": "text",
+          "label": "Nom",
+        },
+        {
+          "field": "$.url",
+          "format": "link",
+          "label": "URL",
+        },
+      ],
+      "id": "get-pokemon-form",
+      "items": "$.results",
+      "operation": "GET /api/v2/pokemon-form/",
+      "pagination": {
+        "limit": "limit",
+        "offset": "offset",
+        "style": "offset",
+      },
+      "rowLink": {
+        "page": "get-pokemon-form-id",
+        "params": {
+          "id": "$.name",
+        },
+      },
+      "total": "$.count",
+      "type": "list",
+    },
+    {
+      "id": "get-pokemon-form-id",
+      "operation": "GET /api/v2/pokemon-form/{id}/",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$",
+              "format": "json",
+              "label": "Réponse",
+            },
+          ],
+          "label": "Réponse",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.name",
+          "format": "text",
+          "label": "Nom",
+        },
+        {
+          "field": "$.url",
+          "format": "link",
+          "label": "URL",
+        },
+      ],
+      "id": "get-pokemon-habitat",
+      "items": "$.results",
+      "operation": "GET /api/v2/pokemon-habitat/",
+      "pagination": {
+        "limit": "limit",
+        "offset": "offset",
+        "style": "offset",
+      },
+      "rowLink": {
+        "page": "get-pokemon-habitat-id",
+        "params": {
+          "id": "$.name",
+        },
+      },
+      "total": "$.count",
+      "type": "list",
+    },
+    {
+      "id": "get-pokemon-habitat-id",
+      "operation": "GET /api/v2/pokemon-habitat/{id}/",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$",
+              "format": "json",
+              "label": "Réponse",
+            },
+          ],
+          "label": "Réponse",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.name",
+          "format": "text",
+          "label": "Nom",
+        },
+        {
+          "field": "$.url",
+          "format": "link",
+          "label": "URL",
+        },
+      ],
+      "id": "get-pokemon-shape",
+      "items": "$.results",
+      "operation": "GET /api/v2/pokemon-shape/",
+      "pagination": {
+        "limit": "limit",
+        "offset": "offset",
+        "style": "offset",
+      },
+      "rowLink": {
+        "page": "get-pokemon-shape-id",
+        "params": {
+          "id": "$.name",
+        },
+      },
+      "total": "$.count",
+      "type": "list",
+    },
+    {
+      "id": "get-pokemon-shape-id",
+      "operation": "GET /api/v2/pokemon-shape/{id}/",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$",
+              "format": "json",
+              "label": "Réponse",
+            },
+          ],
+          "label": "Réponse",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.name",
+          "format": "text",
+          "label": "Nom",
+        },
+        {
+          "field": "$.url",
+          "format": "link",
+          "label": "URL",
+        },
+      ],
+      "id": "get-pokemon-species",
+      "items": "$.results",
+      "operation": "GET /api/v2/pokemon-species/",
+      "pagination": {
+        "limit": "limit",
+        "offset": "offset",
+        "style": "offset",
+      },
+      "rowLink": {
+        "page": "get-pokemon-species-id",
+        "params": {
+          "id": "$.name",
+        },
+      },
+      "total": "$.count",
+      "type": "list",
+    },
+    {
+      "id": "get-pokemon-species-id",
+      "operation": "GET /api/v2/pokemon-species/{id}/",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$",
+              "format": "json",
+              "label": "Réponse",
+            },
+          ],
+          "label": "Réponse",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.name",
+          "format": "text",
+          "label": "Nom",
+        },
+        {
+          "field": "$.url",
+          "format": "link",
+          "label": "URL",
+        },
+      ],
+      "id": "get-pokemon",
+      "items": "$.results",
+      "operation": "GET /api/v2/pokemon/",
+      "pagination": {
+        "limit": "limit",
+        "offset": "offset",
+        "style": "offset",
+      },
+      "rowLink": {
+        "page": "get-pokemon-id",
+        "params": {
+          "id": "$.name",
+        },
+      },
+      "total": "$.count",
+      "type": "list",
+    },
+    {
+      "id": "get-pokemon-id",
+      "operation": "GET /api/v2/pokemon/{id}/",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$",
+              "format": "json",
+              "label": "Réponse",
+            },
+          ],
+          "label": "Réponse",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.name",
+          "format": "text",
+          "label": "Nom",
+        },
+        {
+          "field": "$.url",
+          "format": "link",
+          "label": "URL",
+        },
+      ],
+      "id": "get-region",
+      "items": "$.results",
+      "operation": "GET /api/v2/region/",
+      "pagination": {
+        "limit": "limit",
+        "offset": "offset",
+        "style": "offset",
+      },
+      "rowLink": {
+        "page": "get-region-id",
+        "params": {
+          "id": "$.name",
+        },
+      },
+      "total": "$.count",
+      "type": "list",
+    },
+    {
+      "id": "get-region-id",
+      "operation": "GET /api/v2/region/{id}/",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$",
+              "format": "json",
+              "label": "Réponse",
+            },
+          ],
+          "label": "Réponse",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.name",
+          "format": "text",
+          "label": "Nom",
+        },
+        {
+          "field": "$.url",
+          "format": "link",
+          "label": "URL",
+        },
+      ],
+      "id": "get-stat",
+      "items": "$.results",
+      "operation": "GET /api/v2/stat/",
+      "pagination": {
+        "limit": "limit",
+        "offset": "offset",
+        "style": "offset",
+      },
+      "rowLink": {
+        "page": "get-stat-id",
+        "params": {
+          "id": "$.name",
+        },
+      },
+      "total": "$.count",
+      "type": "list",
+    },
+    {
+      "id": "get-stat-id",
+      "operation": "GET /api/v2/stat/{id}/",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$",
+              "format": "json",
+              "label": "Réponse",
+            },
+          ],
+          "label": "Réponse",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.name",
+          "format": "text",
+          "label": "Nom",
+        },
+        {
+          "field": "$.url",
+          "format": "link",
+          "label": "URL",
+        },
+      ],
+      "id": "get-super-contest-effect",
+      "items": "$.results",
+      "operation": "GET /api/v2/super-contest-effect/",
+      "pagination": {
+        "limit": "limit",
+        "offset": "offset",
+        "style": "offset",
+      },
+      "rowLink": {
+        "page": "get-super-contest-effect-id",
+        "params": {
+          "id": "$.name",
+        },
+      },
+      "total": "$.count",
+      "type": "list",
+    },
+    {
+      "id": "get-super-contest-effect-id",
+      "operation": "GET /api/v2/super-contest-effect/{id}/",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$",
+              "format": "json",
+              "label": "Réponse",
+            },
+          ],
+          "label": "Réponse",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.name",
+          "format": "text",
+          "label": "Nom",
+        },
+        {
+          "field": "$.url",
+          "format": "link",
+          "label": "URL",
+        },
+      ],
+      "id": "get-type",
+      "items": "$.results",
+      "operation": "GET /api/v2/type/",
+      "pagination": {
+        "limit": "limit",
+        "offset": "offset",
+        "style": "offset",
+      },
+      "rowLink": {
+        "page": "get-type-id",
+        "params": {
+          "id": "$.name",
+        },
+      },
+      "total": "$.count",
+      "type": "list",
+    },
+    {
+      "id": "get-type-id",
+      "operation": "GET /api/v2/type/{id}/",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$",
+              "format": "json",
+              "label": "Réponse",
+            },
+          ],
+          "label": "Réponse",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.name",
+          "format": "text",
+          "label": "Nom",
+        },
+        {
+          "field": "$.url",
+          "format": "link",
+          "label": "URL",
+        },
+      ],
+      "id": "get-version-group",
+      "items": "$.results",
+      "operation": "GET /api/v2/version-group/",
+      "pagination": {
+        "limit": "limit",
+        "offset": "offset",
+        "style": "offset",
+      },
+      "rowLink": {
+        "page": "get-version-group-id",
+        "params": {
+          "id": "$.name",
+        },
+      },
+      "total": "$.count",
+      "type": "list",
+    },
+    {
+      "id": "get-version-group-id",
+      "operation": "GET /api/v2/version-group/{id}/",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$",
+              "format": "json",
+              "label": "Réponse",
+            },
+          ],
+          "label": "Réponse",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.name",
+          "format": "text",
+          "label": "Nom",
+        },
+        {
+          "field": "$.url",
+          "format": "link",
+          "label": "URL",
+        },
+      ],
+      "id": "get-version",
+      "items": "$.results",
+      "operation": "GET /api/v2/version/",
+      "pagination": {
+        "limit": "limit",
+        "offset": "offset",
+        "style": "offset",
+      },
+      "rowLink": {
+        "page": "get-version-id",
+        "params": {
+          "id": "$.name",
+        },
+      },
+      "total": "$.count",
+      "type": "list",
+    },
+    {
+      "id": "get-version-id",
+      "operation": "GET /api/v2/version/{id}/",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$",
+              "format": "json",
+              "label": "Réponse",
+            },
+          ],
+          "label": "Réponse",
+        },
+      ],
+      "type": "detail",
+    },
+  ],
+  "version": 1,
+}
+`;
+
+exports[`buildDefaultConfig — specs d’exemple > trefle : config valide, cohérente et stable 1`] = `
+{
+  "api": {
+    "baseUrl": "http://trefle.io",
+    "serverVariables": {
+      "defaultHost": "trefle.io",
+    },
+  },
+  "auth": {
+    "type": "bearer",
+  },
+  "name": "trefle",
+  "navigation": [
+    {
+      "label": "Searches kingdoms",
+      "page": "get-v1-kingdoms",
+    },
+    {
+      "label": "Searches subkingdoms",
+      "page": "get-v1-subkingdoms",
+    },
+    {
+      "label": "Searches divisions",
+      "page": "get-v1-divisions",
+    },
+    {
+      "label": "Searches division classes",
+      "page": "get-v1-division-classes",
+    },
+    {
+      "label": "Searches division orders",
+      "page": "get-v1-division-orders",
+    },
+    {
+      "label": "Searches families",
+      "page": "get-v1-families",
+    },
+    {
+      "label": "Searches genus",
+      "page": "get-v1-genus",
+    },
+    {
+      "label": "List plants",
+      "page": "get-v1-plants",
+    },
+    {
+      "label": "Search for a plant",
+      "page": "get-v1-plants-search",
+    },
+    {
+      "label": "List species",
+      "page": "get-v1-species",
+    },
+    {
+      "label": "Search for a species",
+      "page": "get-v1-species-search",
+    },
+    {
+      "label": "List distributions zones",
+      "page": "get-v1-distributions",
+    },
+    {
+      "label": "Request a client-side token",
+      "page": "post-auth-claim",
+    },
+    {
+      "label": "Searches corrections",
+      "page": "get-v1-corrections",
+    },
+  ],
+  "pages": [
+    {
+      "columns": [
+        {
+          "field": "$.id",
+          "format": "number",
+          "label": "Id",
+        },
+        {
+          "field": "$.name",
+          "format": "text",
+          "label": "Name",
+        },
+        {
+          "field": "$.slug",
+          "format": "text",
+          "label": "Slug",
+        },
+      ],
+      "id": "get-v1-kingdoms",
+      "items": "$.data",
+      "operation": "GET /api/v1/kingdoms",
+      "pagination": {
+        "page": "page",
+        "style": "page",
+      },
+      "rowLink": {
+        "page": "get-v1-kingdoms-id",
+        "params": {
+          "id": "$.id",
+        },
+      },
+      "total": "$.meta.total",
+      "type": "list",
+    },
+    {
+      "id": "get-v1-kingdoms-id",
+      "operation": "GET /api/v1/kingdoms/{id}",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$.data.id",
+              "format": "number",
+              "label": "Id",
+            },
+            {
+              "field": "$.data.name",
+              "format": "text",
+              "label": "Name",
+            },
+            {
+              "field": "$.data.slug",
+              "format": "text",
+              "label": "Slug",
+            },
+          ],
+          "label": "Général",
+        },
+        {
+          "fields": [
+            {
+              "field": "$.data.links.self",
+              "format": "text",
+              "label": "Self",
+            },
+          ],
+          "label": "Links",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.id",
+          "format": "number",
+          "label": "Id",
+        },
+        {
+          "field": "$.name",
+          "format": "text",
+          "label": "Name",
+        },
+        {
+          "field": "$.slug",
+          "format": "text",
+          "label": "Slug",
+        },
+      ],
+      "id": "get-v1-subkingdoms",
+      "items": "$.data",
+      "operation": "GET /api/v1/subkingdoms",
+      "pagination": {
+        "page": "page",
+        "style": "page",
+      },
+      "rowLink": {
+        "page": "get-v1-subkingdoms-id",
+        "params": {
+          "id": "$.id",
+        },
+      },
+      "total": "$.meta.total",
+      "type": "list",
+    },
+    {
+      "id": "get-v1-subkingdoms-id",
+      "operation": "GET /api/v1/subkingdoms/{id}",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$.data.id",
+              "format": "number",
+              "label": "Id",
+            },
+            {
+              "field": "$.data.name",
+              "format": "text",
+              "label": "Name",
+            },
+            {
+              "field": "$.data.slug",
+              "format": "text",
+              "label": "Slug",
+            },
+          ],
+          "label": "Général",
+        },
+        {
+          "fields": [
+            {
+              "field": "$.data.kingdom.id",
+              "format": "number",
+              "label": "Id",
+            },
+            {
+              "field": "$.data.kingdom.name",
+              "format": "text",
+              "label": "Name",
+            },
+            {
+              "field": "$.data.kingdom.slug",
+              "format": "text",
+              "label": "Slug",
+            },
+            {
+              "field": "$.data.kingdom.links.self",
+              "format": "text",
+              "label": "Links self",
+            },
+          ],
+          "label": "Kingdom",
+        },
+        {
+          "fields": [
+            {
+              "field": "$.data.links.self",
+              "format": "text",
+              "label": "Self",
+            },
+            {
+              "field": "$.data.links.kingdom",
+              "format": "text",
+              "label": "Kingdom",
+            },
+          ],
+          "label": "Links",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.id",
+          "format": "number",
+          "label": "Id",
+        },
+        {
+          "field": "$.name",
+          "format": "text",
+          "label": "Name",
+        },
+        {
+          "field": "$.slug",
+          "format": "text",
+          "label": "Slug",
+        },
+      ],
+      "id": "get-v1-divisions",
+      "items": "$.data",
+      "operation": "GET /api/v1/divisions",
+      "pagination": {
+        "page": "page",
+        "style": "page",
+      },
+      "rowLink": {
+        "page": "get-v1-divisions-id",
+        "params": {
+          "id": "$.id",
+        },
+      },
+      "total": "$.meta.total",
+      "type": "list",
+    },
+    {
+      "id": "get-v1-divisions-id",
+      "operation": "GET /api/v1/divisions/{id}",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$.data.id",
+              "format": "number",
+              "label": "Id",
+            },
+            {
+              "field": "$.data.name",
+              "format": "text",
+              "label": "Name",
+            },
+            {
+              "field": "$.data.slug",
+              "format": "text",
+              "label": "Slug",
+            },
+          ],
+          "label": "Général",
+        },
+        {
+          "fields": [
+            {
+              "field": "$.data.subkingdom.id",
+              "format": "number",
+              "label": "Id",
+            },
+            {
+              "field": "$.data.subkingdom.name",
+              "format": "text",
+              "label": "Name",
+            },
+            {
+              "field": "$.data.subkingdom.slug",
+              "format": "text",
+              "label": "Slug",
+            },
+            {
+              "field": "$.data.subkingdom.kingdom.id",
+              "format": "number",
+              "label": "Kingdom id",
+            },
+            {
+              "field": "$.data.subkingdom.kingdom.name",
+              "format": "text",
+              "label": "Kingdom name",
+            },
+            {
+              "field": "$.data.subkingdom.kingdom.slug",
+              "format": "text",
+              "label": "Kingdom slug",
+            },
+            {
+              "field": "$.data.subkingdom.links.self",
+              "format": "text",
+              "label": "Links self",
+            },
+            {
+              "field": "$.data.subkingdom.links.kingdom",
+              "format": "text",
+              "label": "Links kingdom",
+            },
+          ],
+          "label": "Subkingdom",
+        },
+        {
+          "fields": [
+            {
+              "field": "$.data.links.self",
+              "format": "text",
+              "label": "Self",
+            },
+            {
+              "field": "$.data.links.subkingdom",
+              "format": "text",
+              "label": "Subkingdom",
+            },
+          ],
+          "label": "Links",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.id",
+          "format": "number",
+          "label": "Id",
+        },
+        {
+          "field": "$.name",
+          "format": "text",
+          "label": "Name",
+        },
+        {
+          "field": "$.slug",
+          "format": "text",
+          "label": "Slug",
+        },
+      ],
+      "id": "get-v1-division-classes",
+      "items": "$.data",
+      "operation": "GET /api/v1/division_classes",
+      "pagination": {
+        "page": "page",
+        "style": "page",
+      },
+      "rowLink": {
+        "page": "get-v1-division-classes-id",
+        "params": {
+          "id": "$.id",
+        },
+      },
+      "total": "$.meta.total",
+      "type": "list",
+    },
+    {
+      "id": "get-v1-division-classes-id",
+      "operation": "GET /api/v1/division_classes/{id}",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$.data.id",
+              "format": "number",
+              "label": "Id",
+            },
+            {
+              "field": "$.data.name",
+              "format": "text",
+              "label": "Name",
+            },
+            {
+              "field": "$.data.slug",
+              "format": "text",
+              "label": "Slug",
+            },
+          ],
+          "label": "Général",
+        },
+        {
+          "fields": [
+            {
+              "field": "$.data.division.id",
+              "format": "number",
+              "label": "Id",
+            },
+            {
+              "field": "$.data.division.name",
+              "format": "text",
+              "label": "Name",
+            },
+            {
+              "field": "$.data.division.slug",
+              "format": "text",
+              "label": "Slug",
+            },
+            {
+              "field": "$.data.division.subkingdom.id",
+              "format": "number",
+              "label": "Subkingdom id",
+            },
+            {
+              "field": "$.data.division.subkingdom.name",
+              "format": "text",
+              "label": "Subkingdom name",
+            },
+            {
+              "field": "$.data.division.subkingdom.slug",
+              "format": "text",
+              "label": "Subkingdom slug",
+            },
+            {
+              "field": "$.data.division.links.self",
+              "format": "text",
+              "label": "Links self",
+            },
+            {
+              "field": "$.data.division.links.subkingdom",
+              "format": "text",
+              "label": "Links subkingdom",
+            },
+          ],
+          "label": "Division",
+        },
+        {
+          "fields": [
+            {
+              "field": "$.data.links.self",
+              "format": "text",
+              "label": "Self",
+            },
+            {
+              "field": "$.data.links.division",
+              "format": "text",
+              "label": "Division",
+            },
+          ],
+          "label": "Links",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.id",
+          "format": "number",
+          "label": "Id",
+        },
+        {
+          "field": "$.name",
+          "format": "text",
+          "label": "Name",
+        },
+        {
+          "field": "$.slug",
+          "format": "text",
+          "label": "Slug",
+        },
+      ],
+      "id": "get-v1-division-orders",
+      "items": "$.data",
+      "operation": "GET /api/v1/division_orders",
+      "pagination": {
+        "page": "page",
+        "style": "page",
+      },
+      "rowLink": {
+        "page": "get-v1-division-orders-id",
+        "params": {
+          "id": "$.id",
+        },
+      },
+      "total": "$.meta.total",
+      "type": "list",
+    },
+    {
+      "id": "get-v1-division-orders-id",
+      "operation": "GET /api/v1/division_orders/{id}",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$.data.id",
+              "format": "number",
+              "label": "Id",
+            },
+            {
+              "field": "$.data.name",
+              "format": "text",
+              "label": "Name",
+            },
+            {
+              "field": "$.data.slug",
+              "format": "text",
+              "label": "Slug",
+            },
+          ],
+          "label": "Général",
+        },
+        {
+          "fields": [
+            {
+              "field": "$.data.division_class.id",
+              "format": "number",
+              "label": "Id",
+            },
+            {
+              "field": "$.data.division_class.name",
+              "format": "text",
+              "label": "Name",
+            },
+            {
+              "field": "$.data.division_class.slug",
+              "format": "text",
+              "label": "Slug",
+            },
+            {
+              "field": "$.data.division_class.division.id",
+              "format": "number",
+              "label": "Division id",
+            },
+            {
+              "field": "$.data.division_class.division.name",
+              "format": "text",
+              "label": "Division name",
+            },
+            {
+              "field": "$.data.division_class.division.slug",
+              "format": "text",
+              "label": "Division slug",
+            },
+            {
+              "field": "$.data.division_class.links.self",
+              "format": "text",
+              "label": "Links self",
+            },
+            {
+              "field": "$.data.division_class.links.division",
+              "format": "text",
+              "label": "Links division",
+            },
+          ],
+          "label": "Division class",
+        },
+        {
+          "fields": [
+            {
+              "field": "$.data.links.self",
+              "format": "text",
+              "label": "Self",
+            },
+            {
+              "field": "$.data.links.division_class",
+              "format": "text",
+              "label": "Division class",
+            },
+          ],
+          "label": "Links",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.id",
+          "format": "number",
+          "label": "Id",
+        },
+        {
+          "field": "$.name",
+          "format": "text",
+          "label": "Name",
+        },
+        {
+          "field": "$.common_name",
+          "format": "text",
+          "label": "Common name",
+        },
+        {
+          "field": "$.slug",
+          "format": "text",
+          "label": "Slug",
+        },
+      ],
+      "id": "get-v1-families",
+      "items": "$.data",
+      "operation": "GET /api/v1/families",
+      "pagination": {
+        "page": "page",
+        "style": "page",
+      },
+      "rowLink": {
+        "page": "get-v1-families-id",
+        "params": {
+          "id": "$.id",
+        },
+      },
+      "total": "$.meta.total",
+      "type": "list",
+    },
+    {
+      "id": "get-v1-families-id",
+      "operation": "GET /api/v1/families/{id}",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$.data.id",
+              "format": "number",
+              "label": "Id",
+            },
+            {
+              "field": "$.data.name",
+              "format": "text",
+              "label": "Name",
+            },
+            {
+              "field": "$.data.common_name",
+              "format": "text",
+              "label": "Common name",
+            },
+            {
+              "field": "$.data.slug",
+              "format": "text",
+              "label": "Slug",
+            },
+          ],
+          "label": "Général",
+        },
+        {
+          "fields": [
+            {
+              "field": "$.data.division_order.id",
+              "format": "number",
+              "label": "Id",
+            },
+            {
+              "field": "$.data.division_order.name",
+              "format": "text",
+              "label": "Name",
+            },
+            {
+              "field": "$.data.division_order.slug",
+              "format": "text",
+              "label": "Slug",
+            },
+            {
+              "field": "$.data.division_order.division_class.id",
+              "format": "number",
+              "label": "Division class id",
+            },
+            {
+              "field": "$.data.division_order.division_class.name",
+              "format": "text",
+              "label": "Division class name",
+            },
+            {
+              "field": "$.data.division_order.division_class.slug",
+              "format": "text",
+              "label": "Division class slug",
+            },
+            {
+              "field": "$.data.division_order.links.self",
+              "format": "text",
+              "label": "Links self",
+            },
+            {
+              "field": "$.data.division_order.links.division_class",
+              "format": "text",
+              "label": "Links division class",
+            },
+          ],
+          "label": "Division order",
+        },
+        {
+          "fields": [
+            {
+              "field": "$.data.links.self",
+              "format": "text",
+              "label": "Self",
+            },
+            {
+              "field": "$.data.links.division_order",
+              "format": "text",
+              "label": "Division order",
+            },
+          ],
+          "label": "Links",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.id",
+          "format": "number",
+          "label": "Id",
+        },
+        {
+          "field": "$.name",
+          "format": "text",
+          "label": "Name",
+        },
+        {
+          "field": "$.slug",
+          "format": "text",
+          "label": "Slug",
+        },
+      ],
+      "id": "get-v1-genus",
+      "items": "$.data",
+      "operation": "GET /api/v1/genus",
+      "pagination": {
+        "page": "page",
+        "style": "page",
+      },
+      "rowLink": {
+        "page": "get-v1-genus-id",
+        "params": {
+          "id": "$.id",
+        },
+      },
+      "total": "$.meta.total",
+      "type": "list",
+    },
+    {
+      "id": "get-v1-genus-id",
+      "operation": "GET /api/v1/genus/{id}",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$.data.id",
+              "format": "number",
+              "label": "Id",
+            },
+            {
+              "field": "$.data.name",
+              "format": "text",
+              "label": "Name",
+            },
+            {
+              "field": "$.data.slug",
+              "format": "text",
+              "label": "Slug",
+            },
+          ],
+          "label": "Général",
+        },
+        {
+          "fields": [
+            {
+              "field": "$.data.family.id",
+              "format": "number",
+              "label": "Id",
+            },
+            {
+              "field": "$.data.family.name",
+              "format": "text",
+              "label": "Name",
+            },
+            {
+              "field": "$.data.family.common_name",
+              "format": "text",
+              "label": "Common name",
+            },
+            {
+              "field": "$.data.family.slug",
+              "format": "text",
+              "label": "Slug",
+            },
+            {
+              "field": "$.data.family.division_order.id",
+              "format": "number",
+              "label": "Division order id",
+            },
+            {
+              "field": "$.data.family.division_order.name",
+              "format": "text",
+              "label": "Division order name",
+            },
+            {
+              "field": "$.data.family.division_order.slug",
+              "format": "text",
+              "label": "Division order slug",
+            },
+            {
+              "field": "$.data.family.links.self",
+              "format": "text",
+              "label": "Links self",
+            },
+          ],
+          "label": "Family",
+        },
+        {
+          "fields": [
+            {
+              "field": "$.data.links.self",
+              "format": "text",
+              "label": "Self",
+            },
+            {
+              "field": "$.data.links.family",
+              "format": "text",
+              "label": "Family",
+            },
+          ],
+          "label": "Links",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.image_url",
+          "format": "image",
+          "label": "Image",
+        },
+        {
+          "field": "$.id",
+          "format": "number",
+          "label": "Id",
+        },
+        {
+          "field": "$.common_name",
+          "format": "text",
+          "label": "Common name",
+        },
+        {
+          "field": "$.slug",
+          "format": "text",
+          "label": "Slug",
+        },
+        {
+          "field": "$.scientific_name",
+          "format": "text",
+          "label": "Scientific name",
+        },
+        {
+          "field": "$.year",
+          "format": "number",
+          "label": "Year",
+        },
+      ],
+      "id": "get-v1-plants",
+      "items": "$.data",
+      "operation": "GET /api/v1/plants",
+      "pagination": {
+        "page": "page",
+        "style": "page",
+      },
+      "rowLink": {
+        "page": "get-v1-plants-id",
+        "params": {
+          "id": "$.id",
+        },
+      },
+      "total": "$.meta.total",
+      "type": "list",
+    },
+    {
+      "id": "get-v1-plants-id",
+      "operation": "GET /api/v1/plants/{id}",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$.data.id",
+              "format": "number",
+              "label": "Id",
+            },
+            {
+              "field": "$.data.common_name",
+              "format": "text",
+              "label": "Common name",
+            },
+            {
+              "field": "$.data.slug",
+              "format": "text",
+              "label": "Slug",
+            },
+            {
+              "field": "$.data.scientific_name",
+              "format": "text",
+              "label": "Scientific name",
+            },
+            {
+              "field": "$.data.year",
+              "format": "number",
+              "label": "Year",
+            },
+            {
+              "field": "$.data.bibliography",
+              "format": "text",
+              "label": "Bibliography",
+            },
+            {
+              "field": "$.data.author",
+              "format": "text",
+              "label": "Author",
+            },
+            {
+              "field": "$.data.family_common_name",
+              "format": "text",
+              "label": "Family common name",
+            },
+            {
+              "field": "$.data.genus_id",
+              "format": "number",
+              "label": "Genus id",
+            },
+            {
+              "field": "$.data.main_species_id",
+              "format": "number",
+              "label": "Main species id",
+            },
+            {
+              "field": "$.data.vegetable",
+              "format": "boolean",
+              "label": "Vegetable",
+            },
+            {
+              "field": "$.data.observations",
+              "format": "text",
+              "label": "Observations",
+            },
+            {
+              "field": "$.data.sources",
+              "format": "json",
+              "label": "Sources",
+            },
+          ],
+          "label": "Général",
+        },
+        {
+          "fields": [
+            {
+              "field": "$.data.main_species.id",
+              "format": "number",
+              "label": "Id",
+            },
+            {
+              "field": "$.data.main_species.common_name",
+              "format": "text",
+              "label": "Common name",
+            },
+            {
+              "field": "$.data.main_species.slug",
+              "format": "text",
+              "label": "Slug",
+            },
+            {
+              "field": "$.data.main_species.scientific_name",
+              "format": "text",
+              "label": "Scientific name",
+            },
+            {
+              "field": "$.data.main_species.year",
+              "format": "number",
+              "label": "Year",
+            },
+            {
+              "field": "$.data.main_species.bibliography",
+              "format": "text",
+              "label": "Bibliography",
+            },
+            {
+              "field": "$.data.main_species.author",
+              "format": "text",
+              "label": "Author",
+            },
+            {
+              "field": "$.data.main_species.status",
+              "format": "text",
+              "label": "Status",
+            },
+          ],
+          "label": "Main species",
+        },
+        {
+          "fields": [
+            {
+              "field": "$.data.links.self",
+              "format": "text",
+              "label": "Self",
+            },
+            {
+              "field": "$.data.links.genus",
+              "format": "text",
+              "label": "Genus",
+            },
+            {
+              "field": "$.data.links.species",
+              "format": "text",
+              "label": "Species",
+            },
+          ],
+          "label": "Links",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.image_url",
+          "format": "image",
+          "label": "Image",
+        },
+        {
+          "field": "$.id",
+          "format": "number",
+          "label": "Id",
+        },
+        {
+          "field": "$.common_name",
+          "format": "text",
+          "label": "Common name",
+        },
+        {
+          "field": "$.slug",
+          "format": "text",
+          "label": "Slug",
+        },
+        {
+          "field": "$.scientific_name",
+          "format": "text",
+          "label": "Scientific name",
+        },
+        {
+          "field": "$.year",
+          "format": "number",
+          "label": "Year",
+        },
+      ],
+      "id": "get-v1-plants-search",
+      "items": "$.data",
+      "operation": "GET /api/v1/plants/search",
+      "pagination": {
+        "page": "page",
+        "style": "page",
+      },
+      "rowLink": {
+        "page": "get-v1-plants-id",
+        "params": {
+          "id": "$.id",
+        },
+      },
+      "total": "$.meta.total",
+      "type": "list",
+    },
+    {
+      "fields": [
+        {
+          "input": "textarea",
+          "label": "Notes",
+          "name": "notes",
+          "required": false,
+        },
+      ],
+      "id": "post-v1-plants-id-report",
+      "operation": "POST /api/v1/plants/{id}/report",
+      "type": "form",
+    },
+    {
+      "id": "get-v1-distributions-zone-id-plants",
+      "operation": "GET /api/v1/distributions/{zone_id}/plants",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$.data",
+              "format": "json",
+              "label": "Data",
+            },
+          ],
+          "label": "Général",
+        },
+        {
+          "fields": [
+            {
+              "field": "$.links.self",
+              "format": "text",
+              "label": "Self",
+            },
+            {
+              "field": "$.links.first",
+              "format": "text",
+              "label": "First",
+            },
+            {
+              "field": "$.links.next",
+              "format": "text",
+              "label": "Next",
+            },
+            {
+              "field": "$.links.prev",
+              "format": "text",
+              "label": "Prev",
+            },
+            {
+              "field": "$.links.last",
+              "format": "text",
+              "label": "Last",
+            },
+          ],
+          "label": "Links",
+        },
+        {
+          "fields": [
+            {
+              "field": "$.meta.total",
+              "format": "number",
+              "label": "Total",
+            },
+          ],
+          "label": "Meta",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "id": "get-v1-genus-genus-id-plants",
+      "operation": "GET /api/v1/genus/{genus_id}/plants",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$.data",
+              "format": "json",
+              "label": "Data",
+            },
+          ],
+          "label": "Général",
+        },
+        {
+          "fields": [
+            {
+              "field": "$.links.self",
+              "format": "text",
+              "label": "Self",
+            },
+            {
+              "field": "$.links.first",
+              "format": "text",
+              "label": "First",
+            },
+            {
+              "field": "$.links.next",
+              "format": "text",
+              "label": "Next",
+            },
+            {
+              "field": "$.links.prev",
+              "format": "text",
+              "label": "Prev",
+            },
+            {
+              "field": "$.links.last",
+              "format": "text",
+              "label": "Last",
+            },
+          ],
+          "label": "Links",
+        },
+        {
+          "fields": [
+            {
+              "field": "$.meta.total",
+              "format": "number",
+              "label": "Total",
+            },
+          ],
+          "label": "Meta",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.image_url",
+          "format": "image",
+          "label": "Image",
+        },
+        {
+          "field": "$.id",
+          "format": "number",
+          "label": "Id",
+        },
+        {
+          "field": "$.common_name",
+          "format": "text",
+          "label": "Common name",
+        },
+        {
+          "field": "$.slug",
+          "format": "text",
+          "label": "Slug",
+        },
+        {
+          "field": "$.scientific_name",
+          "format": "text",
+          "label": "Scientific name",
+        },
+        {
+          "field": "$.year",
+          "format": "number",
+          "label": "Year",
+        },
+      ],
+      "id": "get-v1-species",
+      "items": "$.data",
+      "operation": "GET /api/v1/species",
+      "pagination": {
+        "page": "page",
+        "style": "page",
+      },
+      "rowLink": {
+        "page": "get-v1-species-id",
+        "params": {
+          "id": "$.id",
+        },
+      },
+      "total": "$.meta.total",
+      "type": "list",
+    },
+    {
+      "id": "get-v1-species-id",
+      "operation": "GET /api/v1/species/{id}",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$.data.image_url",
+              "format": "image",
+              "label": "Image url",
+            },
+            {
+              "field": "$.data.id",
+              "format": "number",
+              "label": "Id",
+            },
+            {
+              "field": "$.data.common_name",
+              "format": "text",
+              "label": "Common name",
+            },
+            {
+              "field": "$.data.slug",
+              "format": "text",
+              "label": "Slug",
+            },
+            {
+              "field": "$.data.scientific_name",
+              "format": "text",
+              "label": "Scientific name",
+            },
+            {
+              "field": "$.data.year",
+              "format": "number",
+              "label": "Year",
+            },
+            {
+              "field": "$.data.bibliography",
+              "format": "text",
+              "label": "Bibliography",
+            },
+            {
+              "field": "$.data.author",
+              "format": "text",
+              "label": "Author",
+            },
+            {
+              "field": "$.data.status",
+              "format": "text",
+              "label": "Status",
+            },
+            {
+              "field": "$.data.rank",
+              "format": "text",
+              "label": "Rank",
+            },
+            {
+              "field": "$.data.family_common_name",
+              "format": "text",
+              "label": "Family common name",
+            },
+            {
+              "field": "$.data.family",
+              "format": "text",
+              "label": "Family",
+            },
+            {
+              "field": "$.data.genus_id",
+              "format": "number",
+              "label": "Genus id",
+            },
+            {
+              "field": "$.data.genus",
+              "format": "text",
+              "label": "Genus",
+            },
+            {
+              "field": "$.data.edible",
+              "format": "boolean",
+              "label": "Edible",
+            },
+            {
+              "field": "$.data.vegetable",
+              "format": "boolean",
+              "label": "Vegetable",
+            },
+            {
+              "field": "$.data.observations",
+              "format": "text",
+              "label": "Observations",
+            },
+            {
+              "field": "$.data.duration",
+              "format": "json",
+              "label": "Duration",
+            },
+            {
+              "field": "$.data.edible_part",
+              "format": "json",
+              "label": "Edible part",
+            },
+            {
+              "field": "$.data.images",
+              "format": "json",
+              "label": "Images",
+            },
+            {
+              "field": "$.data.common_names",
+              "format": "json",
+              "label": "Common names",
+            },
+            {
+              "field": "$.data.distribution",
+              "format": "json",
+              "label": "Distribution",
+            },
+            {
+              "field": "$.data.distributions",
+              "format": "json",
+              "label": "Distributions",
+            },
+            {
+              "field": "$.data.synonyms",
+              "format": "json",
+              "label": "Synonyms",
+            },
+            {
+              "field": "$.data.sources",
+              "format": "json",
+              "label": "Sources",
+            },
+            {
+              "field": "$.data.extras",
+              "format": "json",
+              "label": "Extras",
+            },
+          ],
+          "label": "Général",
+        },
+        {
+          "fields": [
+            {
+              "field": "$.data.links.self",
+              "format": "text",
+              "label": "Self",
+            },
+            {
+              "field": "$.data.links.genus",
+              "format": "text",
+              "label": "Genus",
+            },
+            {
+              "field": "$.data.links.plant",
+              "format": "text",
+              "label": "Plant",
+            },
+          ],
+          "label": "Links",
+        },
+        {
+          "fields": [
+            {
+              "field": "$.data.flower.conspicuous",
+              "format": "boolean",
+              "label": "Conspicuous",
+            },
+          ],
+          "label": "Flower",
+        },
+        {
+          "fields": [
+            {
+              "field": "$.data.foliage.texture",
+              "format": "text",
+              "label": "Texture",
+            },
+            {
+              "field": "$.data.foliage.leaf_retention",
+              "format": "boolean",
+              "label": "Leaf retention",
+            },
+          ],
+          "label": "Foliage",
+        },
+        {
+          "fields": [
+            {
+              "field": "$.data.fruit_or_seed.conspicuous",
+              "format": "boolean",
+              "label": "Conspicuous",
+            },
+            {
+              "field": "$.data.fruit_or_seed.shape",
+              "format": "text",
+              "label": "Shape",
+            },
+            {
+              "field": "$.data.fruit_or_seed.seed_persistence",
+              "format": "boolean",
+              "label": "Seed persistence",
+            },
+          ],
+          "label": "Fruit or seed",
+        },
+        {
+          "fields": [
+            {
+              "field": "$.data.specifications.ligneous_type",
+              "format": "text",
+              "label": "Ligneous type",
+            },
+            {
+              "field": "$.data.specifications.growth_form",
+              "format": "text",
+              "label": "Growth form",
+            },
+            {
+              "field": "$.data.specifications.growth_habit",
+              "format": "text",
+              "label": "Growth habit",
+            },
+            {
+              "field": "$.data.specifications.growth_rate",
+              "format": "text",
+              "label": "Growth rate",
+            },
+            {
+              "field": "$.data.specifications.average_height.cm",
+              "format": "number",
+              "label": "Average height cm",
+            },
+            {
+              "field": "$.data.specifications.maximum_height.cm",
+              "format": "number",
+              "label": "Maximum height cm",
+            },
+            {
+              "field": "$.data.specifications.nitrogen_fixation",
+              "format": "text",
+              "label": "Nitrogen fixation",
+            },
+            {
+              "field": "$.data.specifications.shape_and_orientation",
+              "format": "text",
+              "label": "Shape and orientation",
+            },
+          ],
+          "label": "Specifications",
+        },
+        {
+          "fields": [
+            {
+              "field": "$.data.growth.days_to_harvest",
+              "format": "number",
+              "label": "Days to harvest",
+            },
+            {
+              "field": "$.data.growth.description",
+              "format": "text",
+              "label": "Description",
+            },
+            {
+              "field": "$.data.growth.sowing",
+              "format": "text",
+              "label": "Sowing",
+            },
+            {
+              "field": "$.data.growth.ph_maximum",
+              "format": "number",
+              "label": "Ph maximum",
+            },
+            {
+              "field": "$.data.growth.ph_minimum",
+              "format": "number",
+              "label": "Ph minimum",
+            },
+            {
+              "field": "$.data.growth.light",
+              "format": "number",
+              "label": "Light",
+            },
+            {
+              "field": "$.data.growth.atmospheric_humidity",
+              "format": "number",
+              "label": "Atmospheric humidity",
+            },
+            {
+              "field": "$.data.growth.row_spacing.cm",
+              "format": "number",
+              "label": "Row spacing cm",
+            },
+          ],
+          "label": "Growth",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.image_url",
+          "format": "image",
+          "label": "Image",
+        },
+        {
+          "field": "$.id",
+          "format": "number",
+          "label": "Id",
+        },
+        {
+          "field": "$.common_name",
+          "format": "text",
+          "label": "Common name",
+        },
+        {
+          "field": "$.slug",
+          "format": "text",
+          "label": "Slug",
+        },
+        {
+          "field": "$.scientific_name",
+          "format": "text",
+          "label": "Scientific name",
+        },
+        {
+          "field": "$.year",
+          "format": "number",
+          "label": "Year",
+        },
+      ],
+      "id": "get-v1-species-search",
+      "items": "$.data",
+      "operation": "GET /api/v1/species/search",
+      "pagination": {
+        "page": "page",
+        "style": "page",
+      },
+      "rowLink": {
+        "page": "get-v1-species-id",
+        "params": {
+          "id": "$.id",
+        },
+      },
+      "total": "$.meta.total",
+      "type": "list",
+    },
+    {
+      "fields": [
+        {
+          "input": "textarea",
+          "label": "Notes",
+          "name": "notes",
+          "required": false,
+        },
+      ],
+      "id": "post-v1-species-id-report",
+      "operation": "POST /api/v1/species/{id}/report",
+      "type": "form",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.id",
+          "format": "number",
+          "label": "Id",
+        },
+        {
+          "field": "$.name",
+          "format": "text",
+          "label": "Name",
+        },
+        {
+          "field": "$.slug",
+          "format": "text",
+          "label": "Slug",
+        },
+        {
+          "field": "$.tdwg_code",
+          "format": "text",
+          "label": "Tdwg code",
+        },
+        {
+          "field": "$.tdwg_level",
+          "format": "number",
+          "label": "Tdwg level",
+        },
+        {
+          "field": "$.species_count",
+          "format": "number",
+          "label": "Species count",
+        },
+      ],
+      "id": "get-v1-distributions",
+      "items": "$.data",
+      "operation": "GET /api/v1/distributions",
+      "pagination": {
+        "page": "page",
+        "style": "page",
+      },
+      "rowLink": {
+        "page": "get-v1-distributions-id",
+        "params": {
+          "id": "$.id",
+        },
+      },
+      "total": "$.meta.total",
+      "type": "list",
+    },
+    {
+      "id": "get-v1-distributions-id",
+      "operation": "GET /api/v1/distributions/{id}",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$.data.id",
+              "format": "number",
+              "label": "Id",
+            },
+            {
+              "field": "$.data.name",
+              "format": "text",
+              "label": "Name",
+            },
+            {
+              "field": "$.data.slug",
+              "format": "text",
+              "label": "Slug",
+            },
+            {
+              "field": "$.data.tdwg_code",
+              "format": "text",
+              "label": "Tdwg code",
+            },
+            {
+              "field": "$.data.tdwg_level",
+              "format": "number",
+              "label": "Tdwg level",
+            },
+            {
+              "field": "$.data.species_count",
+              "format": "number",
+              "label": "Species count",
+            },
+            {
+              "field": "$.data.children",
+              "format": "json",
+              "label": "Children",
+            },
+          ],
+          "label": "Général",
+        },
+        {
+          "fields": [
+            {
+              "field": "$.data.links.self",
+              "format": "text",
+              "label": "Self",
+            },
+            {
+              "field": "$.data.links.plants",
+              "format": "text",
+              "label": "Plants",
+            },
+            {
+              "field": "$.data.links.species",
+              "format": "text",
+              "label": "Species",
+            },
+          ],
+          "label": "Links",
+        },
+        {
+          "fields": [
+            {
+              "field": "$.data.parent.id",
+              "format": "number",
+              "label": "Id",
+            },
+            {
+              "field": "$.data.parent.name",
+              "format": "text",
+              "label": "Name",
+            },
+            {
+              "field": "$.data.parent.slug",
+              "format": "text",
+              "label": "Slug",
+            },
+            {
+              "field": "$.data.parent.tdwg_code",
+              "format": "text",
+              "label": "Tdwg code",
+            },
+            {
+              "field": "$.data.parent.tdwg_level",
+              "format": "number",
+              "label": "Tdwg level",
+            },
+            {
+              "field": "$.data.parent.species_count",
+              "format": "number",
+              "label": "Species count",
+            },
+            {
+              "field": "$.data.parent.links.self",
+              "format": "text",
+              "label": "Links self",
+            },
+            {
+              "field": "$.data.parent.links.plants",
+              "format": "text",
+              "label": "Links plants",
+            },
+          ],
+          "label": "Parent",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "fields": [
+        {
+          "input": "text",
+          "label": "Origin",
+          "name": "origin",
+          "required": true,
+        },
+        {
+          "input": "text",
+          "label": "Ip",
+          "name": "ip",
+          "required": false,
+        },
+      ],
+      "id": "post-auth-claim",
+      "operation": "POST /api/auth/claim",
+      "type": "form",
+    },
+    {
+      "columns": [
+        {
+          "field": "$.id",
+          "format": "number",
+          "label": "Id",
+        },
+        {
+          "field": "$.accepted_by",
+          "format": "text",
+          "label": "Accepted by",
+        },
+        {
+          "field": "$.change_notes",
+          "format": "text",
+          "label": "Change notes",
+        },
+        {
+          "field": "$.change_status",
+          "format": "text",
+          "label": "Change status",
+        },
+        {
+          "field": "$.change_type",
+          "format": "text",
+          "label": "Change type",
+        },
+        {
+          "field": "$.created_at",
+          "format": "date",
+          "label": "Created at",
+        },
+      ],
+      "id": "get-v1-corrections",
+      "items": "$.data",
+      "operation": "GET /api/v1/corrections",
+      "rowLink": {
+        "page": "get-v1-corrections-id",
+        "params": {
+          "id": "$.id",
+        },
+      },
+      "total": "$.meta.total",
+      "type": "list",
+    },
+    {
+      "id": "get-v1-corrections-id",
+      "operation": "GET /api/v1/corrections/{id}",
+      "sections": [
+        {
+          "fields": [
+            {
+              "field": "$.data.id",
+              "format": "number",
+              "label": "Id",
+            },
+            {
+              "field": "$.data.accepted_by",
+              "format": "text",
+              "label": "Accepted by",
+            },
+            {
+              "field": "$.data.change_notes",
+              "format": "text",
+              "label": "Change notes",
+            },
+            {
+              "field": "$.data.change_status",
+              "format": "text",
+              "label": "Change status",
+            },
+            {
+              "field": "$.data.change_type",
+              "format": "text",
+              "label": "Change type",
+            },
+            {
+              "field": "$.data.created_at",
+              "format": "date",
+              "label": "Created at",
+            },
+            {
+              "field": "$.data.notes",
+              "format": "text",
+              "label": "Notes",
+            },
+            {
+              "field": "$.data.record_id",
+              "format": "number",
+              "label": "Record id",
+            },
+            {
+              "field": "$.data.record_type",
+              "format": "text",
+              "label": "Record type",
+            },
+            {
+              "field": "$.data.updated_at",
+              "format": "date",
+              "label": "Updated at",
+            },
+            {
+              "field": "$.data.user_id",
+              "format": "number",
+              "label": "User id",
+            },
+            {
+              "field": "$.data.warning_type",
+              "format": "text",
+              "label": "Warning type",
+            },
+            {
+              "field": "$.data.correction",
+              "format": "json",
+              "label": "Correction",
+            },
+          ],
+          "label": "Général",
+        },
+      ],
+      "type": "detail",
+    },
+    {
+      "fields": [
+        {
+          "input": "textarea",
+          "label": "Notes",
+          "name": "notes",
+          "required": false,
+        },
+        {
+          "input": "select",
+          "label": "Source type",
+          "name": "source_type",
+          "options": [
+            "external",
+            "observation",
+            "report",
+            "null",
+          ],
+          "required": false,
+        },
+        {
+          "input": "text",
+          "label": "Source reference",
+          "name": "source_reference",
+          "required": false,
+        },
+      ],
+      "id": "post-v1-corrections-species-record-id",
+      "operation": "POST /api/v1/corrections/species/{record_id}",
+      "type": "form",
+    },
+  ],
+  "version": 1,
+}
+`;

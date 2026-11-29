@@ -1,0 +1,155 @@
+[
+  {
+    "id": "photos-d-abord",
+    "instruction": "Affiche la photo en premier et masque l'identifiant",
+    "page": "get-images-search",
+    "config": {
+      "version": 1,
+      "name": "The Cat API",
+      "api": {
+        "baseUrl": "https://api.thecatapi.com/v1"
+      },
+      "auth": {
+        "type": "none"
+      },
+      "navigation": [
+        {
+          "page": "get-images-search",
+          "label": "Chats au hasard"
+        }
+      ],
+      "pages": [
+        {
+          "id": "get-images-search",
+          "type": "list",
+          "operation": "GET /images/search",
+          "items": "$",
+          "pagination": {
+            "style": "page",
+            "page": "page",
+            "perPage": "limit"
+          },
+          "columns": [
+            {
+              "field": "$.url",
+              "label": "Photo",
+              "format": "image"
+            },
+            {
+              "field": "$.width",
+              "label": "Largeur (px)",
+              "format": "number"
+            },
+            {
+              "field": "$.height",
+              "label": "Hauteur (px)",
+              "format": "number"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "lien-original",
+    "instruction": "Ajoute un lien vers l'image en taille réelle",
+    "page": "get-images-search",
+    "config": {
+      "version": 1,
+      "name": "The Cat API",
+      "api": {
+        "baseUrl": "https://api.thecatapi.com/v1"
+      },
+      "auth": {
+        "type": "none"
+      },
+      "navigation": [
+        {
+          "page": "get-images-search",
+          "label": "Chats au hasard"
+        }
+      ],
+      "pages": [
+        {
+          "id": "get-images-search",
+          "type": "list",
+          "operation": "GET /images/search",
+          "items": "$",
+          "pagination": {
+            "style": "page",
+            "page": "page",
+            "perPage": "limit"
+          },
+          "columns": [
+            {
+              "field": "$.id",
+              "label": "Identifiant",
+              "format": "text"
+            },
+            {
+              "field": "$.url",
+              "label": "Photo",
+              "format": "image"
+            },
+            {
+              "field": "$.width",
+              "label": "Largeur (px)",
+              "format": "number"
+            },
+            {
+              "field": "$.height",
+              "label": "Hauteur (px)",
+              "format": "number"
+            },
+            {
+              "field": "$.url",
+              "label": "Taille réelle",
+              "format": "link"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "galerie",
+    "instruction": "Transforme la page en galerie : uniquement les photos, et renomme-la « Galerie de chats »",
+    "page": "get-images-search",
+    "config": {
+      "version": 1,
+      "name": "The Cat API",
+      "api": {
+        "baseUrl": "https://api.thecatapi.com/v1"
+      },
+      "auth": {
+        "type": "none"
+      },
+      "navigation": [
+        {
+          "page": "get-images-search",
+          "label": "Galerie de chats"
+        }
+      ],
+      "pages": [
+        {
+          "id": "get-images-search",
+          "type": "list",
+          "operation": "GET /images/search",
+          "items": "$",
+          "pagination": {
+            "style": "page",
+            "page": "page",
+            "perPage": "limit"
+          },
+          "columns": [
+            {
+              "field": "$.url",
+              "label": "Photo",
+              "format": "image"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

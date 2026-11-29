@@ -1,0 +1,21 @@
+# Démo publique d'Apivolt (mode démo : lecture seule, aucun LLM, hôtes d'API en liste blanche).
+services:
+  apivolt:
+    image: drangoht/apivolt:latest
+    restart: unless-stopped
+    environment:
+      APIVOLT_MODE: demo
+      APIVOLT_PUBLIC_HOST: apivolt.thognard.net
+      # Le port n'est publié que sur 127.0.0.1 : seul nginx l'atteint. nginx doit poser
+      #   proxy_set_header X-Real-IP $remote_addr;
+      # (voir nginx-apivolt.conf.example) : l'IP du client est lue dans cet en-tête.
+      APIVOLT_TRUST_PROXY: "1"
+    ports:
+      - "127.0.0.1:3000:4317"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true

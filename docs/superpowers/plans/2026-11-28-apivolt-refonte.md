@@ -49,7 +49,7 @@ Le serveur sert le client compilé. Deux modes : `local` (défaut) et `demo`.
 
 ## Jalon 1 — socle local utilisable sans LLM
 
-### Tâche 1 : remplacer la v1 par le squelette
+### Task 1: remplacer la v1 par le squelette
 
 **Fichiers :**
 - Supprimer : `src/` (v1), `prisma/`, `types/`, `next.config.ts`, `components.json`, `postcss.config.mjs`,
@@ -76,7 +76,7 @@ Le serveur sert le client compilé. Deux modes : `local` (défaut) et `demo`.
 - [ ] **Étape 5 :** `npm test && npm run typecheck && npm run lint` → tout passe.
 - [ ] **Étape 6 :** commit `refonte: squelette Vite + Hono, retrait de la v1`.
 
-### Tâche 2 : schéma de configuration et JSONPath restreint
+### Task 2: schéma de configuration et JSONPath restreint
 
 **Fichiers :** créer `src/shared/config-schema.ts`, `src/shared/json-path.ts` ; tests `tests/shared/config-schema.test.ts`,
 `tests/shared/json-path.test.ts`.
@@ -110,7 +110,7 @@ Le serveur sert le client compilé. Deux modes : `local` (défaut) et `demo`.
 - [ ] **Étape 5 :** `npx vitest run tests/shared` → PASSE.
 - [ ] **Étape 6 :** commit `shared: schéma apivolt.json et JSONPath restreint`.
 
-### Tâche 3 : import de spec et projets en fichiers
+### Task 3: import de spec et projets en fichiers
 
 **Fichiers :** créer `src/server/spec/import-spec.ts`, `src/server/projects/store.ts`, `src/shared/config-checks.ts` ;
 tests `tests/server/import-spec.test.ts`, `tests/server/store.test.ts`, `tests/shared/config-checks.test.ts`.
@@ -141,7 +141,7 @@ tests `tests/server/import-spec.test.ts`, `tests/server/store.test.ts`, `tests/s
 - [ ] **Étape 4 :** lancer les tests → ÉCHEC ; implémenter ; relancer → PASSE.
 - [ ] **Étape 5 :** commit `serveur: import de spec et projets en fichiers`.
 
-### Tâche 4 : interface par défaut déterministe
+### Task 4: interface par défaut déterministe
 
 **Fichiers :** créer `src/server/defaults/default-config.ts`, `src/server/defaults/pagination.ts` ;
 test `tests/server/default-config.test.ts` (+ instantanés).
@@ -168,7 +168,7 @@ premier `servers[].url`, variables résolues par leur `default` et recopiées da
 - [ ] **Étape 2 :** ÉCHEC → implémenter → PASSE (relire les instantanés avant de les accepter).
 - [ ] **Étape 3 :** commit `serveur: interface par défaut déduite de la spec`.
 
-### Tâche 5 : relais et garde réseau
+### Task 5: relais et garde réseau
 
 **Fichiers :** créer `src/server/security/ip-guard.ts`, `src/server/relay/build-request.ts`, `src/server/relay/fetch.ts` ;
 tests `tests/server/ip-guard.test.ts`, `tests/server/build-request.test.ts`, `tests/server/relay-fetch.test.ts`.
@@ -206,7 +206,7 @@ tests `tests/server/ip-guard.test.ts`, `tests/server/build-request.test.ts`, `te
 - [ ] **Étape 4 :** ÉCHEC → implémenter → PASSE.
 - [ ] **Étape 5 :** commit `serveur: relais avec garde réseau`.
 
-### Tâche 6 : serveur local (routes, garde locale, CLI)
+### Task 6: serveur local (routes, garde locale, CLI)
 
 **Fichiers :** créer `src/server/options.ts`, `src/server/security/local-guard.ts`, `src/server/routes/projects.ts`,
 `src/server/routes/relay.ts`, `src/server/cli.ts` ; modifier `src/server/app.ts` ; tests `tests/server/routes.test.ts`,
@@ -236,7 +236,7 @@ tests `tests/server/ip-guard.test.ts`, `tests/server/build-request.test.ts`, `te
   servie avec le jeton ; `curl http://127.0.0.1:4317/api/projects` → 401.
 - [ ] **Étape 5 :** commit `serveur: routes, garde locale et CLI`.
 
-### Tâche 7 : client — projets, moteur de rendu liste/détail, identifiants
+### Task 7: client — projets, moteur de rendu liste/détail, identifiants
 
 **Fichiers :** créer `src/client/api.ts`, `src/client/credentials.ts`, `src/client/App.tsx`,
 `src/client/pages/ProjectsPage.tsx`, `src/client/pages/ProjectPage.tsx`, `src/client/renderer/ListView.tsx`,
@@ -265,7 +265,7 @@ tests `tests/server/ip-guard.test.ts`, `tests/server/build-request.test.ts`, `te
 - [ ] **Étape 5 :** vérification manuelle : import de `pokeapi.yml`, navigation liste → détail sur l'API réelle.
 - [ ] **Étape 6 :** commit `client: moteur de rendu liste et détail`.
 
-### Tâche 8 : client — pagination, formulaires, actions, réglages projet
+### Task 8: client — pagination, formulaires, actions, réglages projet
 
 **Fichiers :** créer `src/client/renderer/Pagination.tsx`, `src/client/renderer/next-url.ts`,
 `src/client/renderer/FormView.tsx`, `src/client/renderer/ActionButton.tsx`, `src/client/pages/ProjectSettings.tsx` ;
@@ -286,7 +286,7 @@ tests `tests/client/next-url.test.ts`, `tests/client/form-view.test.tsx`, `tests
 
 ## Jalon 2 — retouches et crawl par LLM
 
-### Tâche 9 : réglages LLM et retouche côté serveur
+### Task 9: réglages LLM et retouche côté serveur
 
 **Fichiers :** créer `src/server/llm/settings.ts`, `src/server/llm/client.ts`, `src/server/llm/retouch.ts`,
 `src/server/spec/minify.ts` (repris de `v1-reprise/openapi-minifier.ts`), `src/server/routes/llm.ts` ;
@@ -314,7 +314,7 @@ tests `tests/server/retouch.test.ts`, `tests/server/settings.test.ts`.
   « affiche les sprites en grand » produit une config valide.
 - [ ] **Étape 5 :** commit `serveur: retouches de configuration par LLM`.
 
-### Tâche 10 : client — écran de retouche et historique
+### Task 10: client — écran de retouche et historique
 
 **Fichiers :** créer `src/client/pages/RetouchPanel.tsx`, `src/client/renderer/ConfigDiff.tsx`,
 `src/client/pages/HistoryPanel.tsx` ; tests `tests/client/retouch-panel.test.tsx`.
@@ -330,7 +330,7 @@ tests `tests/server/retouch.test.ts`, `tests/server/settings.test.ts`.
 - [ ] **Étape 2 :** ÉCHEC → implémenter → PASSE.
 - [ ] **Étape 3 :** commit `client: retouches et historique`.
 
-### Tâche 11 : spec depuis une documentation (crawl)
+### Task 11: spec depuis une documentation (crawl)
 
 **Fichiers :** créer `src/server/llm/crawl.ts` (repris de `v1-reprise/crawl.ts`), route `POST /api/projects/from-docs` ;
 supprimer `v1-reprise/` ; tests `tests/server/crawl.test.ts`.
@@ -350,7 +350,7 @@ supprimer `v1-reprise/` ; tests `tests/server/crawl.test.ts`.
 
 ## Jalon 3 — démo et livraison
 
-### Tâche 12 : mode démo côté serveur et projets de démo
+### Task 12: mode démo côté serveur et projets de démo
 
 **Fichiers :** créer `demo/projects/pokeapi/{openapi.json,apivolt.json,retouches.json}`, idem `catapi`, `giphy` (retiré
 si aucune route sans clé), `src/server/demo/demo-mode.ts`, `src/server/security/rate-limit.ts`,
@@ -369,7 +369,7 @@ si aucune route sans clé), `src/server/demo/demo-mode.ts`, `src/server/security
 - [ ] **Étape 2 :** ÉCHEC → implémenter → PASSE.
 - [ ] **Étape 3 :** commit `démo: mode démo serveur et projets embarqués`.
 
-### Tâche 13 : client — retouches préparées et bandeau
+### Task 13: client — retouches préparées et bandeau
 
 **Fichiers :** créer `src/client/demo/PreparedRetouches.tsx`, `src/client/demo/DemoBanner.tsx`,
 `src/client/demo/local-config.ts` ; tests `tests/client/prepared-retouches.test.tsx`.
@@ -384,7 +384,7 @@ si aucune route sans clé), `src/server/demo/demo-mode.ts`, `src/server/security
 - [ ] **Étape 2 :** ÉCHEC → implémenter → PASSE.
 - [ ] **Étape 3 :** commit `démo: retouches préparées dans le navigateur`.
 
-### Tâche 14 : livraison (Docker, CI, README, paquet)
+### Task 14: livraison (Docker, CI, README, paquet)
 
 **Fichiers :** créer `Dockerfile`, `.dockerignore`, `.github/workflows/ci.yml` (remplace `docker-ci.yml`),
 `deploy/docker-compose.demo.yml`, `README.md` (FR) et `README.en.md` ; modifier `CLAUDE.md`.

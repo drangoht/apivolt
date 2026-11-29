@@ -1,0 +1,16 @@
+# Exemple de vhost nginx devant la démo (adapter le nom de domaine et les certificats).
+server {
+    listen 443 ssl;
+    server_name apivolt.example.org;
+
+    # ssl_certificate     /chemin/vers/fullchain.pem;
+    # ssl_certificate_key /chemin/vers/privkey.pem;
+
+    location / {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_set_header Host $host;
+        # Obligatoire : APIVOLT_TRUST_PROXY=1 lit l'IP du client dans cet en-tête.
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
