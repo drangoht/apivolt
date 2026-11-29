@@ -12,7 +12,18 @@ npm run lint        # ESLint
 npm run typecheck   # tsc client/tests puis tsc serveur
 
 npx vitest run tests/server/xxx.test.ts   # un seul fichier
+
+docker build -t apivolt:test .            # image node:22-slim multi-étapes, non-root, VOLUME /data, port 4317
+npm pack --dry-run                        # contenu du paquet (champ `files` : dist, demo, README*)
 ```
+
+## Livraison
+
+- `Dockerfile` / `.dockerignore` : image `drangoht/apivolt`. `deploy/docker-compose.demo.yml` + `deploy/nginx-apivolt.conf.example` :
+  démo publique (mode démo, `127.0.0.1:3000`, nginx pose `X-Real-IP`).
+- `.github/workflows/ci.yml` : push/PR = lint, typecheck, test, build ; étiquette `v*` = image Docker Hub, `npm publish`,
+  déploiement SSH de la démo (secrets : DOCKERHUB_*, NPM_TOKEN, SSH_*). `npm publish` lance build + tests (`prepublishOnly`).
+- `README.md` (FR) et `README.en.md` : à tenir synchrones.
 
 ## Architecture
 

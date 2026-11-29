@@ -1,7 +1,14 @@
 {
   "name": "apivolt",
   "version": "2.0.0-dev",
-  "private": true,
+  "description": "Apivolt : de la spec OpenAPI à une interface que l'on utilise, retouchée en langage naturel.",
+  "files": [
+    "dist",
+    "demo",
+    "README.md",
+    "README.en.md",
+    "LICENSE"
+  ],
   "type": "module",
   "bin": {
     "apivolt": "dist/server/cli.js"
@@ -15,6 +22,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "lint": "eslint .",
+    "prepublishOnly": "npm run build && npm test",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.server.json --noEmit"
   },
   "dependencies": {
