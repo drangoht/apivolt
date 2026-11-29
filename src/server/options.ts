@@ -96,3 +96,15 @@ export function loadOptions(argv: readonly string[], env: Readonly<Record<string
     trustProxy: env.APIVOLT_TRUST_PROXY === '1',
   }
 }
+
+/**
+ * Mode local dans Docker : le serveur écoute 0.0.0.0 dans le conteneur ; seul `-p 127.0.0.1:…` garde l'interface
+ * (et le jeton dans les journaux) hors du réseau. Rappel affiché au démarrage, `undefined` hors de ce cas.
+ */
+export function dockerLocalWarning(options: Pick<ServerOptions, 'mode' | 'inDocker' | 'port'>): string | undefined {
+  if (options.mode !== 'local' || !options.inDocker) return undefined
+  return (
+    `Attention : mode local dans Docker. Publiez le port sur 127.0.0.1 seulement ` +
+    `(-p 127.0.0.1:${options.port}:${options.port}), sinon l'interface est joignable depuis le réseau.`
+  )
+}

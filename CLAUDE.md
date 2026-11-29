@@ -22,10 +22,16 @@ npm pack --dry-run                        # contenu du paquet (champ `files` : d
 
 - `Dockerfile` / `.dockerignore` : image `drangoht/apivolt`. `deploy/docker-compose.demo.yml` + `deploy/nginx-apivolt.conf.example` :
   démo publique (mode démo, `127.0.0.1:3000`, nginx pose `X-Real-IP`).
-- `.github/workflows/ci.yml` : push/PR = lint, typecheck, test, build ; étiquette `v*` = image Docker Hub, `npm publish`,
-  déploiement SSH de la démo (secrets : DOCKERHUB_*, NPM_TOKEN, SSH_*). `npm publish` lance build + tests (`prepublishOnly`).
-- Avant d'étiqueter `vX.Y.Z` : version de `package.json` = X.Y.Z (`npm publish` publie cette version) ; le job de déploiement
-  suppose `docker-compose.demo.yml` déjà présent dans `SSH_DEPLOY_PATH` sur le serveur (le copier depuis `deploy/`).
+- `.github/workflows/ci.yml` : push/PR = lint, typecheck, test, build ; étiquette `v*` = image Docker Hub (étiquettes
+  `X.Y.Z` sans `v` + `latest`), `npm publish`, puis déploiement SSH de la démo une fois les deux réussis. Secrets :
+  DOCKERHUB_USERNAME, DOCKERHUB_TOKEN, NPM_TOKEN, SSH_HOST, SSH_USER, SSH_DEPLOY_PATH, SSH_PRIVATE_KEY et
+  SSH_KNOWN_HOSTS (ligne(s) `known_hosts` du serveur, p. ex. `ssh-keyscan -H <hôte>` dont l'empreinte a été vérifiée
+  à la main ; pas de `ssh-keyscan` dans la CI). `npm publish` lance build + tests (`prepublishOnly`).
+- Avant d'étiqueter `vX.Y.Z` : version de `package.json` = X.Y.Z (les jobs docker et npm échouent sinon) ; le job de
+  déploiement suppose `docker-compose.demo.yml` déjà présent dans `SSH_DEPLOY_PATH` sur le serveur (le copier depuis `deploy/`).
+- `src/server/dev.ts` et `dev-support.ts` ne servent qu'à `npm run dev` (lancés par tsx depuis `src/`) : exclus de
+  `tsconfig.server.json`, donc absents de `dist/` et du paquet (le typecheck client, `tsconfig.json`, les couvre encore).
+- Mode local dans Docker (`APIVOLT_IN_DOCKER=1`) : la CLI rappelle au démarrage de publier le port sur 127.0.0.1 seulement.
 - `README.md` (FR) et `README.en.md` : à tenir synchrones.
 
 ## Architecture

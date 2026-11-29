@@ -10,7 +10,7 @@ import { createApp } from './app.js'
 import { loadDemo } from './demo/demo-mode.js'
 import { loadLlmSettingsOrWarn } from './llm/settings.js'
 import { openBrowser } from './open-browser.js'
-import { loadOptions, OptionsError, type CliOptions } from './options.js'
+import { dockerLocalWarning, loadOptions, OptionsError, type CliOptions } from './options.js'
 
 const USAGE = `Utilisation : apivolt [dossier] [--port n] [--no-open]
 
@@ -69,6 +69,8 @@ async function main(argv: string[]): Promise<void> {
       console.log(llm ? `Modèle LLM : ${llm.model}` : 'Aucun modèle LLM configuré : retouches désactivées.')
     }
     console.log(`Ouvrez : ${url}`)
+    const dockerWarning = dockerLocalWarning(options)
+    if (dockerWarning) console.warn(dockerWarning)
     if (options.open && token && !openBrowser(url)) console.log('Ouverture automatique impossible : copiez le lien.')
   })
   server.on('error', (err: NodeJS.ErrnoException) => {

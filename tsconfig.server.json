@@ -14,5 +14,6 @@
     "outDir": "dist",
     "sourceMap": true
   },
-  "include": ["src/server", "src/shared"]
+  "include": ["src/server", "src/shared"],
+  "exclude": ["src/server/dev.ts", "src/server/dev-support.ts"]
 }

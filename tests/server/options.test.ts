@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { loadOptions, OptionsError } from '../../src/server/options.js'
+import { dockerLocalWarning, loadOptions, OptionsError } from '../../src/server/options.js'
 
 describe('loadOptions', () => {
   it('valeurs par défaut : local, ./apivolt-projects, 127.0.0.1:4317, ouverture du navigateur', () => {
@@ -60,5 +60,25 @@ describe('loadOptions : APIVOLT_PROJECTS_DIR', () => {
       APIVOLT_PROJECTS_DIR: '/data',
     })
     expect(options.projectsDir).not.toBe('/data')
+  })
+})
+
+describe('dockerLocalWarning', () => {
+  it('mode local dans Docker : rappelle de publier le port sur 127.0.0.1 seulement', () => {
+    const warning = dockerLocalWarning(loadOptions([], { APIVOLT_IN_DOCKER: '1' }))
+    expect(warning).toContain('-p 127.0.0.1:4317:4317')
+    expect(warning).toMatch(/127\.0\.0\.1/)
+  })
+
+  it('reprend le port d’écoute', () => {
+    expect(dockerLocalWarning(loadOptions(['--port', '5000'], { APIVOLT_IN_DOCKER: '1' }))).toContain(
+      '-p 127.0.0.1:5000:5000',
+    )
+  })
+
+  it('aucun rappel hors Docker ni en mode démo', () => {
+    expect(dockerLocalWarning(loadOptions([], {}))).toBeUndefined()
+    const demo = loadOptions([], { APIVOLT_IN_DOCKER: '1', APIVOLT_MODE: 'demo', APIVOLT_PUBLIC_HOST: 'demo.example' })
+    expect(dockerLocalWarning(demo)).toBeUndefined()
   })
 })
