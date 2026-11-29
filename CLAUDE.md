@@ -50,4 +50,4 @@ Conception de référence : `docs/superpowers/specs/2026-11-28-apivolt-refonte-d
 - Aucune exécution de contenu venant d'un LLM ou d'une spec (`eval`, `new Function`, `dangerouslySetInnerHTML` interdits).
 - Aucun secret dans le dépôt, les projets ou les journaux. Textes d'interface en français.
 - Mode local : 127.0.0.1, jeton, contrôle `Host`/`Origin`. Mode démo : pas de LLM, pas d'écriture.
-- Travail sur la branche `refonte` ; ne pas pousser.
+- Ne pas pousser sans accord explicite de l'auteur.
