@@ -1,4 +1,3 @@
-import type { UseQueryResult } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { isRelayError, type RelayResult } from '../../shared/relay.js'
 import { ApiError } from '../api.js'
@@ -13,8 +12,16 @@ function excerpt(body: unknown): string {
   return text.length > EXCERPT_MAX ? `${text.slice(0, EXCERPT_MAX)}…` : text
 }
 
+/** Forme commune à un résultat de `useQuery` et de `useMutation`. */
+export type OperationState = {
+  isPending: boolean
+  isError: boolean
+  error: unknown
+  data: RelayResult | undefined
+}
+
 type Props = {
-  query: UseQueryResult<RelayResult>
+  query: OperationState
   /** Corps JSON (ou texte) d'une réponse 2xx de l'API cible. */
   children: (body: unknown) => ReactNode
 }
@@ -34,6 +41,7 @@ export function OperationResult({ query, children }: Props) {
     )
   }
   const result = query.data
+  if (!result) return null
   if (isRelayError(result)) {
     return <ErrorAlert title={`Échec du relais (${result.error})`} lines={result.message ? [result.message] : []} />
   }

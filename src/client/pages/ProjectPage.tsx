@@ -11,6 +11,7 @@ import { credentials } from '../credentials.js'
 import { errorLines } from '../errors.js'
 import { ProjectProvider } from '../project-context.js'
 import { PageView } from '../renderer/PageView.js'
+import { ProjectSettings } from './ProjectSettings.js'
 
 const AUTH_LABELS: Record<ApivoltConfig['auth']['type'], string> = {
   none: 'Sans authentification',
@@ -38,6 +39,7 @@ function ProjectShell({ projectId }: { projectId: string }) {
   const project = useProject(projectId)
   const queryClient = useQueryClient()
   const [credential, setCredential] = useState(() => credentials.get(projectId))
+  const [showSettings, setShowSettings] = useState(false)
 
   if (project.isPending) {
     return <p className="p-8 text-center text-sm text-muted-foreground">Chargement du projet…</p>
@@ -84,7 +86,10 @@ function ProjectShell({ projectId }: { projectId: string }) {
           <span className="rounded-md bg-muted px-2 py-0.5 text-xs text-muted-foreground">
             {AUTH_LABELS[config.auth.type]}
           </span>
-          <div className="ml-auto">
+          <div className="ml-auto flex gap-2">
+            <Button variant="outline" size="sm" onClick={() => setShowSettings((v) => !v)}>
+              Réglages
+            </Button>
             {needsCredential && credential !== undefined && (
               <Button variant="outline" size="sm" onClick={forgetCredential}>
                 Oublier l’identifiant
@@ -97,7 +102,14 @@ function ProjectShell({ projectId }: { projectId: string }) {
             <ProjectSidebar projectId={projectId} config={config} />
           </aside>
           <main className="min-w-0 flex-1 overflow-y-auto p-6">
-            {config.auth.type !== 'none' && credential === undefined ? (
+            {showSettings ? (
+              <ProjectSettings
+                projectId={projectId}
+                config={config}
+                onClose={() => setShowSettings(false)}
+                onHostChanged={() => setCredential(undefined)}
+              />
+            ) : config.auth.type !== 'none' && credential === undefined ? (
               <CredentialForm auth={config.auth} onSubmit={saveCredential} />
             ) : page ? (
               <div className="space-y-4">
