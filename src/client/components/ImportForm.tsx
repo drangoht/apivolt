@@ -3,6 +3,8 @@ import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { api } from '../api.js'
 import { errorLines } from '../errors.js'
+import { cn } from '../lib/utils.js'
+import { DocsImportForm } from './DocsImportForm.js'
 import { ErrorAlert } from './ErrorAlert.js'
 import { Button } from './ui/button.js'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card.js'
@@ -11,8 +13,52 @@ import { Label } from './ui/label.js'
 
 const MAX_SPEC_BYTES = 5 * 1024 * 1024
 
-/** Import d'une spec OpenAPI (JSON ou YAML) : crée un projet avec son interface par défaut. */
+type Source = 'file' | 'docs'
+const TABS: { id: Source; label: string }[] = [
+  { id: 'file', label: 'Depuis un fichier' },
+  { id: 'docs', label: 'Depuis une documentation' },
+]
+
+/** Nouveau projet : import d'un fichier de spec, ou spec tirée d'une documentation en ligne par le modèle. */
 export function ImportForm() {
+  const [source, setSource] = useState<Source>('file')
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-base">Importer une spec</CardTitle>
+        <CardDescription>
+          {source === 'file' ? 'OpenAPI 3 ou Swagger 2, en JSON ou en YAML.' : 'Une spec rédigée depuis les pages d’une documentation.'}
+        </CardDescription>
+        <div role="tablist" aria-label="Source de la spec" className="flex gap-1 rounded-md bg-muted p-1">
+          {TABS.map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              id={`import-tab-${tab.id}`}
+              aria-selected={source === tab.id}
+              aria-controls="import-panel"
+              onClick={() => setSource(tab.id)}
+              className={cn(
+                'flex-1 rounded px-2 py-1 text-xs font-medium transition-colors',
+                source === tab.id ? 'bg-background shadow-sm' : 'text-muted-foreground hover:text-foreground',
+              )}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+      </CardHeader>
+      <CardContent id="import-panel" role="tabpanel" aria-labelledby={`import-tab-${source}`}>
+        {source === 'file' ? <FileImportForm /> : <DocsImportForm />}
+      </CardContent>
+    </Card>
+  )
+}
+
+/** Import d'une spec OpenAPI (JSON ou YAML) : crée un projet avec son interface par défaut. */
+function FileImportForm() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [name, setName] = useState('')
@@ -37,39 +83,31 @@ export function ImportForm() {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-base">Importer une spec</CardTitle>
-        <CardDescription>OpenAPI 3 ou Swagger 2, en JSON ou en YAML.</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <form onSubmit={submit} className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="import-file">Fichier</Label>
-            <Input
-              id="import-file"
-              type="file"
-              accept=".json,.yaml,.yml,application/json,application/yaml"
-              onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="import-name">Nom du projet</Label>
-            <Input
-              id="import-name"
-              placeholder={file ? file.name.replace(/\.(json|ya?ml)$/i, '') : 'Mon API'}
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              maxLength={200}
-            />
-          </div>
-          {localError && <ErrorAlert title={localError} />}
-          {create.isError && <ErrorAlert title="Import refusé" lines={errorLines(create.error)} />}
-          <Button type="submit" disabled={create.isPending} className="w-full">
-            {create.isPending ? 'Import en cours…' : 'Importer'}
-          </Button>
-        </form>
-      </CardContent>
-    </Card>
+    <form onSubmit={submit} className="space-y-4">
+      <div className="space-y-2">
+        <Label htmlFor="import-file">Fichier</Label>
+        <Input
+          id="import-file"
+          type="file"
+          accept=".json,.yaml,.yml,application/json,application/yaml"
+          onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+        />
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor="import-name">Nom du projet</Label>
+        <Input
+          id="import-name"
+          placeholder={file ? file.name.replace(/\.(json|ya?ml)$/i, '') : 'Mon API'}
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          maxLength={200}
+        />
+      </div>
+      {localError && <ErrorAlert title={localError} />}
+      {create.isError && <ErrorAlert title="Import refusé" lines={errorLines(create.error)} />}
+      <Button type="submit" disabled={create.isPending} className="w-full">
+        {create.isPending ? 'Import en cours…' : 'Importer'}
+      </Button>
+    </form>
   )
 }

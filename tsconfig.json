@@ -15,5 +15,5 @@
     "types": ["node", "vite/client", "@testing-library/jest-dom"]
   },
   "include": ["src", "tests", "*.config.ts"],
-  "exclude": ["node_modules", "dist", "v1-reprise", "apivolt-projects"]
+  "exclude": ["node_modules", "dist", "apivolt-projects"]
 }

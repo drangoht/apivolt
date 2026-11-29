@@ -72,6 +72,9 @@ export const api = {
   getProject: (id: string) => request<ProjectData>(`/api/projects/${encodeURIComponent(id)}`),
   createProject: (input: { name: string; spec: string }) =>
     request<{ id: string }>('/api/projects', { method: 'POST', body: input }),
+  /** Projet créé depuis une documentation en ligne (exploration + spec rédigée par le modèle) ; mode local seulement. */
+  createFromDocs: (input: { url: string; name: string }, signal?: AbortSignal) =>
+    request<{ id: string }>('/api/projects/from-docs', { method: 'POST', body: input, ...(signal ? { signal } : {}) }),
   updateConfig: (id: string, config: ApivoltConfig, options: { manual?: boolean } = {}) =>
     request<{ ok: true }>(`/api/projects/${encodeURIComponent(id)}/config`, {
       method: 'PUT',

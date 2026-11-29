@@ -54,7 +54,7 @@ ${configJsonSchema()}`
 }
 
 /** Les délimiteurs du prompt ne peuvent pas apparaître dans les données (pas de sortie de bloc). */
-function neutralize(text: string): string {
+export function neutralize(text: string): string {
   return text.replaceAll('<<<', '< < <').replaceAll('>>>', '> > >')
 }
 
@@ -128,7 +128,7 @@ function validate(reply: string, args: RetouchArgs): RetouchResult {
 }
 
 /** Rejette dès que `signal` se déclenche, même si l'appelant LLM ne l'écoute pas (budget garanti). */
-function untilAborted<T>(promise: Promise<T>, signal: AbortSignal): Promise<T> {
+export function untilAborted<T>(promise: Promise<T>, signal: AbortSignal): Promise<T> {
   return new Promise<T>((resolve, reject) => {
     const onAbort = () => reject(new Error('aborted'))
     signal.addEventListener('abort', onAbort, { once: true })

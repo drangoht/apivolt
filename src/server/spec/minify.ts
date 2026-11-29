@@ -1,6 +1,6 @@
 import type { OpenApiDoc } from '../../shared/operations.js'
 
-// Repris de la v1 (v1-reprise/lib/openapi-minifier.ts), typé et généralisé : les schémas sont nettoyés partout
+// Repris de la v1 (lib/openapi-minifier.ts), typé et généralisé : les schémas sont nettoyés partout
 // (réponses, paramètres, corps, composants), pas seulement dans `components.schemas`.
 
 const METHODS = new Set(['get', 'post', 'put', 'patch', 'delete'])

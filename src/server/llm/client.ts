@@ -17,8 +17,8 @@ export class LlmCallError extends Error {
 /** Appel interrompu : budget total dépassé (`timeout`) ou client parti / annulation (`aborted`). */
 export class LlmAbortedError extends Error {
   readonly reason: 'timeout' | 'aborted'
-  constructor(reason: 'timeout' | 'aborted') {
-    super(reason === 'timeout' ? 'Délai total de la retouche dépassé.' : 'Retouche interrompue.')
+  constructor(reason: 'timeout' | 'aborted', message?: string) {
+    super(message ?? (reason === 'timeout' ? 'Délai total de la retouche dépassé.' : 'Retouche interrompue.'))
     this.name = 'LlmAbortedError'
     this.reason = reason
   }

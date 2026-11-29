@@ -1,6 +1,7 @@
 import { serveStatic } from '@hono/node-server/serve-static'
 import { Hono } from 'hono'
 import { createLlmClient, type LlmCaller } from './llm/client.js'
+import { createDocsFetcher, type FetchPage } from './llm/crawl.js'
 import type { ServerOptions } from './options.js'
 import { ProjectStore } from './projects/store.js'
 import { relayFetch, type RelayFetchOptions } from './relay/fetch.js'
@@ -15,8 +16,10 @@ export type AppDeps = {
   relayFetch?: typeof relayFetch
   /** Remplace le client construit depuis `options.llm` (tests). */
   llmCaller?: LlmCaller
-  /** Budget total d'une retouche en ms (tests). */
+  /** Budget total d'un travail du modèle (retouche, spec depuis une documentation) en ms (tests). */
   retouchBudgetMs?: number
+  /** Remplace le téléchargement gardé des pages de documentation (tests). */
+  docsFetchPage?: FetchPage
   /** Dossier `dist/client` (absolu) ; sans lui, aucun fichier statique n'est servi. */
   clientDir?: string
 }
@@ -51,7 +54,13 @@ export function createApp(options: ServerOptions, deps: AppDeps = {}): Hono {
       '/api',
       llmRoutes(
         store,
-        { llm, model: options.llm?.model, ...(deps.retouchBudgetMs ? { budgetMs: deps.retouchBudgetMs } : {}) },
+        {
+          llm,
+          model: options.llm?.model,
+          // Mode local : la documentation peut être sur le réseau privé (le mode démo n'a pas cette route).
+          fetchPage: deps.docsFetchPage ?? createDocsFetcher({ blockPrivate: false }),
+          ...(deps.retouchBudgetMs ? { budgetMs: deps.retouchBudgetMs } : {}),
+        },
         redact,
       ),
     )

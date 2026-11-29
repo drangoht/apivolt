@@ -23,7 +23,6 @@ Conception de référence : `docs/superpowers/specs/2026-11-28-apivolt-refonte-d
 - `src/server/` : Hono + `@hono/node-server` (`app.ts` : `createApp(options)`, `options.ts` : `ServerOptions`).
 - `src/client/` : React 19 + Vite + Tailwind 3 (racine Vite ; `public/` pour les statiques).
 - `tests/` : miroir des sources (`tests/shared`, `tests/server`, `tests/client`). Les `*.test.tsx` tournent sous jsdom.
-- `v1-reprise/` : pièces de la v1 à reprendre (UI shadcn, minifier, crawl) ; supprimé en tâche 11.
 
 ## Conventions
 
