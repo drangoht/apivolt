@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router'
 import type { ApivoltConfig } from '../../shared/config-schema.js'
-import { useMode, useProject } from '../api.js'
+import { useAppMode, useProject } from '../api.js'
 import { CredentialForm } from '../components/CredentialForm.js'
 import { ErrorAlert } from '../components/ErrorAlert.js'
 import { ProjectSidebar } from '../components/ProjectSidebar.js'
@@ -41,9 +41,9 @@ function BackLink() {
 
 function ProjectShell({ projectId }: { projectId: string }) {
   const project = useProject(projectId)
-  const mode = useMode()
+  const mode = useAppMode()
 
-  if (project.isPending || mode.isPending) {
+  if (project.isPending || mode.state === 'loading') {
     return <p className="p-8 text-center text-sm text-muted-foreground">Chargement du projet…</p>
   }
   if (project.isError) {
@@ -54,7 +54,16 @@ function ProjectShell({ projectId }: { projectId: string }) {
       </main>
     )
   }
-  return <ProjectBody projectId={projectId} serverConfig={project.data.config} demo={mode.data?.mode === 'demo'} />
+  if (mode.state === 'error') {
+    return (
+      <main className="mx-auto max-w-3xl space-y-4 p-8">
+        <BackLink />
+        <ErrorAlert title="Mode de l’application indéterminé" lines={errorLines(mode.error)} />
+        <Button onClick={mode.retry}>Réessayer</Button>
+      </main>
+    )
+  }
+  return <ProjectBody projectId={projectId} serverConfig={project.data.config} demo={mode.state === 'demo'} />
 }
 
 function ProjectBody({ projectId, serverConfig, demo }: { projectId: string; serverConfig: ApivoltConfig; demo: boolean }) {
@@ -95,7 +104,9 @@ function ProjectBody({ projectId, serverConfig, demo }: { projectId: string; ser
     queryClient.removeQueries({ queryKey: ['relay', projectId] })
   }
 
-  const pageContent = page ? (
+  const pageContent = page && demo && (page.type === 'form' || page.type === 'action') ? (
+    <ErrorAlert title="Action non disponible dans la démo" lines={['Cette page envoie des données à l’API : elle est désactivée dans la démo.']} />
+  ) : page ? (
     <div className="space-y-4">
       <div className="flex items-center gap-3">
         <h2 className="text-xl font-semibold">{title}</h2>
@@ -150,7 +161,7 @@ function ProjectBody({ projectId, serverConfig, demo }: { projectId: string; ser
         </header>
         <div className="flex min-h-0 flex-1">
           <aside className="w-64 shrink-0 overflow-y-auto border-r bg-muted/30">
-            <ProjectSidebar projectId={projectId} config={config} />
+            <ProjectSidebar projectId={projectId} config={config} hideWrites={demo} />
           </aside>
           <main className="min-w-0 flex-1 overflow-y-auto p-6">
             {demo ? (

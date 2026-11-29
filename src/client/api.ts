@@ -58,6 +58,7 @@ function toApiError(status: number, json: unknown): ApiError {
     const details = Array.isArray(json.details) ? json.details.filter((d): d is string => typeof d === 'string') : undefined
     return new ApiError(status, json.error, details)
   }
+  if (status === 403) return new ApiError(status, 'Action non disponible dans la démo.')
   return new ApiError(status, `Réponse inattendue du serveur Apivolt (statut ${status}).`)
 }
 
@@ -68,7 +69,12 @@ async function request<T>(path: string, init?: Parameters<typeof send>[1]): Prom
 }
 
 export const api = {
-  mode: () => request<{ mode: Mode }>('/api/mode'),
+  async mode(): Promise<{ mode: Mode }> {
+    const body = await request<unknown>('/api/mode')
+    const mode = isObject(body) ? body.mode : undefined
+    if (mode !== 'local' && mode !== 'demo') throw new ApiError(0, 'Mode de fonctionnement du serveur illisible.')
+    return { mode }
+  },
   listProjects: () => request<ProjectSummary[]>('/api/projects'),
   getProject: (id: string) => request<ProjectData>(`/api/projects/${encodeURIComponent(id)}`),
   createProject: (input: { name: string; spec: string }) =>
@@ -129,6 +135,17 @@ export const api = {
 
 export function useMode() {
   return useQuery({ queryKey: ['mode'], queryFn: api.mode, staleTime: Infinity })
+}
+
+export type AppMode = { state: 'loading' | 'local' | 'demo'; error?: undefined } | { state: 'error'; error: unknown }
+
+/** Mode de l'application, source unique : tant qu'il est inconnu ou en erreur, on ne présume pas du mode local. */
+export function useAppMode(): AppMode & { retry: () => void } {
+  const query = useMode()
+  const retry = () => void query.refetch()
+  if (query.isError) return { state: 'error', error: query.error, retry }
+  if (query.data) return { state: query.data.mode, retry }
+  return { state: 'loading', retry }
 }
 
 export function useProjects() {

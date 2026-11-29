@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type SyntheticEvent } from 'react'
 import { useNavigate } from 'react-router'
 import type { ApivoltConfig } from '../../shared/config-schema.js'
 import { useRetouches, type PreparedRetouche } from '../api.js'
@@ -17,6 +17,12 @@ type Props = {
   /** Config actuellement affichée (de base ou déjà retouchée). */
   config: ApivoltConfig
   onClose: () => void
+}
+
+/** Aperçu inerte : aucun clic ni touche n'atteint les liens ou lignes cliquables. */
+function swallow(event: SyntheticEvent) {
+  event.preventDefault()
+  event.stopPropagation()
 }
 
 /** Démo : consignes préparées, appliquées dans le navigateur seulement (aucune écriture, aucun modèle). */
@@ -68,7 +74,11 @@ export function PreparedRetouches({ projectId, config, onClose }: Props) {
           {previewPage && (
             <div className="space-y-2">
               <h3 className="text-sm font-semibold">Aperçu : {pageTitle(selected.config, previewPage)}</h3>
-              <div className="rounded-md border p-4">
+              <div className="pointer-events-none select-none rounded-md border p-4" aria-hidden="true"
+                inert
+                onClickCapture={swallow}
+                onKeyDownCapture={swallow}
+              >
                 <ProjectProvider value={{ projectId, config: selected.config, credential: undefined }}>
                   <PageView key={previewPage.id} page={previewPage} />
                 </ProjectProvider>

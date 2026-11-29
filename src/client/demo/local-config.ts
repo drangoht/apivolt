@@ -16,8 +16,10 @@ function readRaw(projectId: string): string | null {
   }
 }
 
+const sameJson = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
+
 /** Pile lue et validée ; toute donnée illisible ou invalide est ignorée (pile vide). */
-function parseStack(raw: string | null): ApivoltConfig[] {
+function parseStack(raw: string | null, base?: ApivoltConfig): ApivoltConfig[] {
   if (raw === null) return []
   try {
     const json: unknown = JSON.parse(raw)
@@ -27,6 +29,8 @@ function parseStack(raw: string | null): ApivoltConfig[] {
     for (const item of stack) {
       const parsed = parseConfig(item)
       if (!parsed.ok) return []
+      // Défense en profondeur : une retouche ne change ni `api` ni `auth`.
+      if (base && (!sameJson(parsed.config.api, base.api) || !sameJson(parsed.config.auth, base.auth))) return []
       configs.push(parsed.config)
     }
     return configs
@@ -48,7 +52,7 @@ function write(projectId: string, stack: ApivoltConfig[]) {
 export const demoConfig = {
   /** Config à afficher : sommet de la pile, sinon la base (même objet). */
   effective(projectId: string, base: ApivoltConfig): ApivoltConfig {
-    return parseStack(readRaw(projectId)).at(-1) ?? base
+    return parseStack(readRaw(projectId), base).at(-1) ?? base
   },
   canUndo(projectId: string): boolean {
     return parseStack(readRaw(projectId)).length > 0
@@ -87,5 +91,5 @@ export function useDemoRaw(projectId: string): string | null {
 /** Config effective du projet de démo, rafraîchie à chaque retouche. */
 export function useEffectiveConfig(projectId: string, base: ApivoltConfig): ApivoltConfig {
   const raw = useDemoRaw(projectId)
-  return useMemo(() => parseStack(raw).at(-1) ?? base, [raw, base])
+  return useMemo(() => parseStack(raw, base).at(-1) ?? base, [raw, base])
 }

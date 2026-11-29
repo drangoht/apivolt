@@ -3,7 +3,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Route, Routes } from 'react-router'
 import { ProjectPage } from '../../src/client/pages/ProjectPage.js'
 import type { ApivoltConfig } from '../../src/shared/config-schema.js'
-import { mockFetch, renderWithProviders } from './helpers.js'
+import { mockFetch as rawMockFetch, renderWithProviders, type FetchCall } from './helpers.js'
+
+/** Comme `mockFetch`, avec le mode local répondu par défaut (le mode doit être connu pour afficher un projet). */
+const mockFetch = (handler: (call: FetchCall) => [number, unknown]) =>
+  rawMockFetch((call) => (call.url === '/api/mode' ? [200, { mode: 'local' }] : handler(call)))
 
 function makeConfig(auth: ApivoltConfig['auth']): ApivoltConfig {
   return {
