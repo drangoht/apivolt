@@ -7,6 +7,7 @@ import type { RelayErrorCode, RelayInput, RelayResult } from '../shared/relay.js
 export type ProjectSummary = { id: string; name: string; error?: string }
 export type ProjectData = { spec: unknown; config: ApivoltConfig }
 export type Mode = 'local' | 'demo'
+export type PreparedRetouche = { id: string; instruction: string; page: string; config: ApivoltConfig }
 export type LlmStatus = { available: boolean; model?: string }
 
 /** Erreur renvoyée par le serveur Apivolt (`{ error }` en français) ou panne réseau. */
@@ -81,6 +82,8 @@ export const api = {
       body: config,
       ...(options.manual ? { headers: { 'X-Apivolt-Manual': '1' } } : {}),
     }),
+  /** Retouches préparées du projet (mode démo seulement ; 404 en mode local). */
+  retouches: (id: string) => request<PreparedRetouche[]>(`/api/projects/${encodeURIComponent(id)}/retouches`),
   history: (id: string) => request<{ versions: string[] }>(`/api/projects/${encodeURIComponent(id)}/history`),
   restore: (id: string, version: string, options: { manual?: boolean } = {}) =>
     request<{ ok: true }>(`/api/projects/${encodeURIComponent(id)}/restore`, {
@@ -134,6 +137,10 @@ export function useProjects() {
 
 export function useLlmStatus() {
   return useQuery({ queryKey: ['llm-status'], queryFn: api.llmStatus, staleTime: Infinity })
+}
+
+export function useRetouches(id: string) {
+  return useQuery({ queryKey: ['retouches', id], queryFn: () => api.retouches(id), staleTime: Infinity })
 }
 
 export function useHistory(id: string) {

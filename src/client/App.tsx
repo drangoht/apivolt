@@ -1,4 +1,5 @@
 import { Link, Route, Routes } from 'react-router'
+import { DemoBanner } from './demo/DemoBanner.js'
 import { ProjectPage } from './pages/ProjectPage.js'
 import { ProjectsPage } from './pages/ProjectsPage.js'
 
@@ -15,10 +16,13 @@ function NotFound() {
 
 export function App() {
   return (
-    <Routes>
-      <Route path="/" element={<ProjectsPage />} />
-      <Route path="/p/:id/:pageId?" element={<ProjectPage />} />
-      <Route path="*" element={<NotFound />} />
-    </Routes>
+    <>
+      <DemoBanner />
+      <Routes>
+        <Route path="/" element={<ProjectsPage />} />
+        <Route path="/p/:id/:pageId?" element={<ProjectPage />} />
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </>
   )
 }

@@ -11,6 +11,7 @@ import { OperationResult } from './OperationResult.js'
 import { Pagination } from './Pagination.js'
 import { paginationLinks, paginationQuery, withCursor } from './pagination-state.js'
 import { paramValue, readPathParams } from './params.js'
+import { sortRows } from './sort-rows.js'
 
 /** Lignes désignées par `items` : `$.results` (un tableau) ou `$.results[*]` (ses éléments). */
 function rowsOf(body: unknown, itemsPath: string): unknown[] {
@@ -50,7 +51,7 @@ export function ListView({ page }: { page: ListPage }) {
   return (
     <OperationResult query={query}>
       {(body) => {
-        const rows = rowsOf(body, page.items)
+        const rows = sortRows(rowsOf(body, page.items), page.sort)
         const total = page.total ? paramValue(evaluatePath(body, page.total)) : undefined
         const numericTotal = total !== undefined && Number.isFinite(Number(total)) ? Number(total) : undefined
         const links = page.pagination

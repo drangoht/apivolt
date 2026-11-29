@@ -2,15 +2,18 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router'
 import type { ApivoltConfig } from '../../shared/config-schema.js'
-import { useProject } from '../api.js'
+import { useMode, useProject } from '../api.js'
 import { CredentialForm } from '../components/CredentialForm.js'
 import { ErrorAlert } from '../components/ErrorAlert.js'
 import { ProjectSidebar } from '../components/ProjectSidebar.js'
 import { Button } from '../components/ui/button.js'
 import { credentials } from '../credentials.js'
 import { errorLines } from '../errors.js'
+import { PreparedRetouches } from '../demo/PreparedRetouches.js'
+import { useEffectiveConfig } from '../demo/local-config.js'
 import { ProjectProvider } from '../project-context.js'
 import { PageView } from '../renderer/PageView.js'
+import { pageTitle } from '../renderer/page-title.js'
 import { HistoryPanel } from './HistoryPanel.js'
 import { ProjectSettings } from './ProjectSettings.js'
 import { RetouchPanel } from './RetouchPanel.js'
@@ -37,14 +40,10 @@ function BackLink() {
 }
 
 function ProjectShell({ projectId }: { projectId: string }) {
-  const { pageId } = useParams()
   const project = useProject(projectId)
-  const queryClient = useQueryClient()
-  const [credential, setCredential] = useState(() => credentials.get(projectId))
-  const [panel, setPanel] = useState<'settings' | 'retouch' | 'history' | undefined>()
-  const [retouchPage, setRetouchPage] = useState<string | undefined>()
+  const mode = useMode()
 
-  if (project.isPending) {
+  if (project.isPending || mode.isPending) {
     return <p className="p-8 text-center text-sm text-muted-foreground">Chargement du projet…</p>
   }
   if (project.isError) {
@@ -55,8 +54,19 @@ function ProjectShell({ projectId }: { projectId: string }) {
       </main>
     )
   }
+  return <ProjectBody projectId={projectId} serverConfig={project.data.config} demo={mode.data?.mode === 'demo'} />
+}
 
-  const { config } = project.data
+function ProjectBody({ projectId, serverConfig, demo }: { projectId: string; serverConfig: ApivoltConfig; demo: boolean }) {
+  const { pageId } = useParams()
+  // En démo, la config affichée est celle du serveur plus les retouches appliquées dans le navigateur.
+  const effective = useEffectiveConfig(projectId, serverConfig)
+  const config = demo ? effective : serverConfig
+  const queryClient = useQueryClient()
+  const [credential, setCredential] = useState(() => credentials.get(projectId))
+  const [panel, setPanel] = useState<'settings' | 'retouch' | 'history' | undefined>()
+  const [retouchPage, setRetouchPage] = useState<string | undefined>()
+
   const needsCredential = config.auth.type !== 'none'
   const effectiveCredential = needsCredential ? credential : undefined
 
@@ -65,7 +75,7 @@ function ProjectShell({ projectId }: { projectId: string }) {
     if (first) return <Navigate to={`/p/${encodeURIComponent(projectId)}/${encodeURIComponent(first)}`} replace />
   }
   const page = pageId === undefined ? undefined : config.pages.find((p) => p.id === pageId)
-  const title = config.navigation.find((n) => n.page === pageId)?.label ?? pageId
+  const title = page ? pageTitle(config, page) : pageId
 
   function saveCredential(value: string) {
     credentials.set(projectId, value)
@@ -85,6 +95,25 @@ function ProjectShell({ projectId }: { projectId: string }) {
     queryClient.removeQueries({ queryKey: ['relay', projectId] })
   }
 
+  const pageContent = page ? (
+    <div className="space-y-4">
+      <div className="flex items-center gap-3">
+        <h2 className="text-xl font-semibold">{title}</h2>
+        {!demo && (
+          <Button variant="outline" size="sm" onClick={() => openRetouch(page.id)}>
+            Retoucher cette page
+          </Button>
+        )}
+      </div>
+      <PageView key={page.id} page={page} />
+    </div>
+  ) : (
+    <ErrorAlert
+      title="Page introuvable"
+      lines={[pageId ? `Aucune page « ${pageId} » dans ce projet.` : 'Ce projet ne déclare aucune page.']}
+    />
+  )
+
   return (
     <ProjectProvider value={{ projectId, config, credential: effectiveCredential }}>
       <div className="flex h-screen flex-col">
@@ -95,16 +124,24 @@ function ProjectShell({ projectId }: { projectId: string }) {
             {AUTH_LABELS[config.auth.type]}
           </span>
           <div className="ml-auto flex gap-2">
-            <Button variant="outline" size="sm" onClick={() => openRetouch(undefined)}>
-              Retoucher
-            </Button>
-            <Button variant="outline" size="sm" onClick={() => setPanel((p) => (p === 'history' ? undefined : 'history'))}>
-              Historique
-            </Button>
-            <Button variant="outline" size="sm" onClick={() => setPanel((p) => (p === 'settings' ? undefined : 'settings'))}>
-              Réglages
-            </Button>
-            {needsCredential && credential !== undefined && (
+            {demo ? (
+              <Button variant="outline" size="sm" onClick={() => setPanel((p) => (p === 'retouch' ? undefined : 'retouch'))}>
+                Retouches préparées
+              </Button>
+            ) : (
+              <>
+                <Button variant="outline" size="sm" onClick={() => openRetouch(undefined)}>
+                  Retoucher
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => setPanel((p) => (p === 'history' ? undefined : 'history'))}>
+                  Historique
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => setPanel((p) => (p === 'settings' ? undefined : 'settings'))}>
+                  Réglages
+                </Button>
+              </>
+            )}
+            {!demo && needsCredential && credential !== undefined && (
               <Button variant="outline" size="sm" onClick={forgetCredential}>
                 Oublier l’identifiant
               </Button>
@@ -116,7 +153,13 @@ function ProjectShell({ projectId }: { projectId: string }) {
             <ProjectSidebar projectId={projectId} config={config} />
           </aside>
           <main className="min-w-0 flex-1 overflow-y-auto p-6">
-            {panel === 'settings' ? (
+            {demo ? (
+              panel === 'retouch' ? (
+                <PreparedRetouches projectId={projectId} config={config} onClose={() => setPanel(undefined)} />
+              ) : (
+                pageContent
+              )
+            ) : panel === 'settings' ? (
               <ProjectSettings
                 projectId={projectId}
                 config={config}
@@ -134,21 +177,8 @@ function ProjectShell({ projectId }: { projectId: string }) {
               <HistoryPanel projectId={projectId} onClose={() => setPanel(undefined)} onHostChanged={() => setCredential(undefined)} />
             ) : config.auth.type !== 'none' && credential === undefined ? (
               <CredentialForm auth={config.auth} onSubmit={saveCredential} />
-            ) : page ? (
-              <div className="space-y-4">
-                <div className="flex items-center gap-3">
-                  <h2 className="text-xl font-semibold">{title}</h2>
-                  <Button variant="outline" size="sm" onClick={() => openRetouch(page.id)}>
-                    Retoucher cette page
-                  </Button>
-                </div>
-                <PageView key={page.id} page={page} />
-              </div>
             ) : (
-              <ErrorAlert
-                title="Page introuvable"
-                lines={[pageId ? `Aucune page « ${pageId} » dans ce projet.` : 'Ce projet ne déclare aucune page.']}
-              />
+              pageContent
             )}
           </main>
         </div>
