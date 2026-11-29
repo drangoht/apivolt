@@ -46,3 +46,19 @@ describe('loadOptions', () => {
     expect(() => loadOptions([], { APIVOLT_PORT: '0' })).toThrow(OptionsError)
   })
 })
+
+describe('loadOptions : APIVOLT_PROJECTS_DIR', () => {
+  it('mode local : dossier par défaut si aucun argument, l’argument l’emporte', () => {
+    expect(loadOptions([], { APIVOLT_PROJECTS_DIR: '/data' }).projectsDir).toBe('/data')
+    expect(loadOptions(['ici'], { APIVOLT_PROJECTS_DIR: '/data' }).projectsDir).toBe('ici')
+  })
+
+  it('mode démo : ignoré (les projets viennent de APIVOLT_DEMO_DIR)', () => {
+    const options = loadOptions([], {
+      APIVOLT_MODE: 'demo',
+      APIVOLT_PUBLIC_HOST: 'demo.example',
+      APIVOLT_PROJECTS_DIR: '/data',
+    })
+    expect(options.projectsDir).not.toBe('/data')
+  })
+})

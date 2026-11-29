@@ -49,6 +49,8 @@ export function parsePort(value: string, label: string): number {
  * défaut, `--port` l'emporte) et `APIVOLT_IN_DOCKER` (`1` : écoute 0.0.0.0, pas d'ouverture du navigateur).
  * Mode démo : `APIVOLT_PUBLIC_HOST` (obligatoire), `APIVOLT_DEMO_DIR` (défaut : `demo/projects` du paquet) et
  * `APIVOLT_TRUST_PROXY=1` (IP du client lue dans `X-Real-IP`).
+ * Mode local : `APIVOLT_PROJECTS_DIR` remplace le dossier par défaut quand aucun dossier n'est passé en argument (image
+ * Docker : `/data`) ; ignorée en mode démo, pour qu'une même image démarre dans les deux modes.
  * Le jeton n'est pas lu ici : la CLI le génère à chaque lancement.
  */
 export function loadOptions(argv: readonly string[], env: Readonly<Record<string, string | undefined>>): CliOptions {
@@ -75,7 +77,7 @@ export function loadOptions(argv: readonly string[], env: Readonly<Record<string
   }
 
   const common = { host: inDocker ? '0.0.0.0' : '127.0.0.1', port, inDocker }
-  if (modeRaw === 'local') return { mode: modeRaw, projectsDir: projectsDir ?? DEFAULT_PROJECTS_DIR, ...common, open }
+  if (modeRaw === 'local') return { mode: modeRaw, projectsDir: projectsDir ?? (env.APIVOLT_PROJECTS_DIR || DEFAULT_PROJECTS_DIR), ...common, open }
 
   // Mode démo : projets embarqués (ou APIVOLT_DEMO_DIR), hôte public obligatoire, jamais d'ouverture du navigateur.
   if (projectsDir !== undefined) {

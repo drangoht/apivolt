@@ -18,7 +18,8 @@ const USAGE = `Utilisation : apivolt [dossier] [--port n] [--no-open]
   --port n    port d'écoute (défaut : 4317, ou APIVOLT_PORT)
   --no-open   ne pas ouvrir le navigateur
 
-Variables : APIVOLT_MODE (local|demo), APIVOLT_PORT, APIVOLT_IN_DOCKER=1 (écoute 0.0.0.0).
+Variables : APIVOLT_MODE (local|demo), APIVOLT_PORT, APIVOLT_IN_DOCKER=1 (écoute 0.0.0.0),
+APIVOLT_PROJECTS_DIR (mode local : dossier des projets si aucun n'est passé en argument).
 Démo : APIVOLT_PUBLIC_HOST (obligatoire, valeur exacte de l'en-tête Host), APIVOLT_DEMO_DIR (défaut : demo/projects
 du paquet), APIVOLT_TRUST_PROXY=1 (IP du client lue dans X-Real-IP, posé par nginx).
 LLM (retouches) : APIVOLT_LLM_MODEL, APIVOLT_LLM_BASE_URL, APIVOLT_LLM_API_KEY, ou ~/.apivolt/settings.json.`

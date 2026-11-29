@@ -30,6 +30,8 @@ docker run --rm -p 127.0.0.1:4317:4317 -v apivolt-data:/data \
 The address with the token is in the container logs. Keep the `127.0.0.1:` before the port: it keeps the interface off
 your network. To reach an API running on your machine, use `http://host.docker.internal:<port>` as the API address
 (not `localhost`, which means the container itself).
+Projects are stored in `/data` (the image's `APIVOLT_PROJECTS_DIR` variable, used in local mode when no folder is given
+as an argument).
 
 ## LLM setup (tweaks)
 

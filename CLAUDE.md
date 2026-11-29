@@ -14,6 +14,7 @@ npm run typecheck   # tsc client/tests puis tsc serveur
 npx vitest run tests/server/xxx.test.ts   # un seul fichier
 
 docker build -t apivolt:test .            # image node:22-slim multi-étapes, non-root, VOLUME /data, port 4317
+                                          # (CMD sans dossier : APIVOLT_PROJECTS_DIR=/data en local, ignorée en démo)
 npm pack --dry-run                        # contenu du paquet (champ `files` : dist, demo, README*)
 ```
 

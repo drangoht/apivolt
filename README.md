@@ -30,6 +30,8 @@ docker run --rm -p 127.0.0.1:4317:4317 -v apivolt-data:/data \
 L'adresse avec le jeton est dans les journaux du conteneur. Le `127.0.0.1:` devant le port est important : il garde
 l'interface hors du réseau. Pour atteindre une API qui tourne sur votre machine, utilisez
 `http://host.docker.internal:<port>` comme adresse de l'API (et non `localhost`, qui désigne le conteneur).
+Les projets sont rangés dans `/data` (variable `APIVOLT_PROJECTS_DIR` de l'image, utilisée en mode local quand aucun
+dossier n'est passé en argument).
 
 ## Réglage du LLM (retouches)
 
