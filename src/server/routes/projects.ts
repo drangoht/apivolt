@@ -1,10 +1,10 @@
-import { isDeepStrictEqual } from 'node:util'
 import { Hono, type Context } from 'hono'
 import { z } from 'zod'
 import { checkConfigConsistency } from '../../shared/config-checks.js'
 import { parseConfig, type ApivoltConfig } from '../../shared/config-schema.js'
 import type { OpenApiDoc } from '../../shared/operations.js'
 import { buildDefaultConfig } from '../defaults/default-config.js'
+import { sensitiveChanges } from '../projects/sensitive.js'
 import type { ProjectStore } from '../projects/store.js'
 import { importSpec } from '../spec/import-spec.js'
 import { errorResponse, jsonError, limitBody, MB, readJsonBody, type Redact } from './errors.js'
@@ -26,8 +26,7 @@ function zodMessages(error: z.ZodError): string[] {
 
 /** `api` ou `auth` diffèrent : changement réservé à une action manuelle explicite. */
 function touchesSensitive(next: ApivoltConfig, current: ApivoltConfig | undefined): boolean {
-  if (current === undefined) return true
-  return !isDeepStrictEqual(next.api, current.api) || !isDeepStrictEqual(next.auth, current.auth)
+  return sensitiveChanges(next, current).length > 0
 }
 
 const isManual = (c: Context) => c.req.header(MANUAL_HEADER) === '1'

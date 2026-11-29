@@ -1,3 +1,5 @@
+import type { LlmSettings } from './llm/settings.js'
+
 export type ServerMode = 'local' | 'demo'
 
 export interface ServerOptions {
@@ -10,6 +12,8 @@ export interface ServerOptions {
   allowHosts?: string[]
   /** `APIVOLT_IN_DOCKER=1` : écoute 0.0.0.0, `Host` accepté sur tout port. */
   inDocker?: boolean
+  /** Réglages LLM (mode local) ; lus par la CLI via `loadLlmSettings`, jamais renvoyés au client. */
+  llm?: LlmSettings
 }
 
 /** Options de la ligne de commande : celles du serveur, plus l'ouverture du navigateur. */

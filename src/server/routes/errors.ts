@@ -36,11 +36,15 @@ export function jsonError(c: Context, status: ContentfulStatusCode, error: strin
   return c.json(details ? { error, details } : { error }, status)
 }
 
+function formatSize(bytes: number): string {
+  return bytes >= MB ? `${Math.round(bytes / MB)} Mo` : `${Math.round(bytes / 1024)} Ko`
+}
+
 /** Limite de taille du corps, réponse 413 en JSON. */
 export function limitBody(maxBytes: number) {
   return bodyLimit({
     maxSize: maxBytes,
-    onError: (c) => jsonError(c, 413, `Corps de requête trop volumineux (${Math.round(maxBytes / MB)} Mo maximum).`),
+    onError: (c) => jsonError(c, 413, `Corps de requête trop volumineux (${formatSize(maxBytes)} maximum).`),
   })
 }
 

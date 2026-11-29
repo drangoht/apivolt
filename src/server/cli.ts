@@ -3,9 +3,11 @@ import { serve } from '@hono/node-server'
 import { randomBytes } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import { mkdir } from 'node:fs/promises'
+import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createApp } from './app.js'
+import { loadLlmSettingsOrWarn } from './llm/settings.js'
 import { openBrowser } from './open-browser.js'
 import { loadOptions, OptionsError, type CliOptions } from './options.js'
 
@@ -15,7 +17,8 @@ const USAGE = `Utilisation : apivolt [dossier] [--port n] [--no-open]
   --port n    port d'écoute (défaut : 4317, ou APIVOLT_PORT)
   --no-open   ne pas ouvrir le navigateur
 
-Variables : APIVOLT_MODE (local|demo), APIVOLT_PORT, APIVOLT_IN_DOCKER=1 (écoute 0.0.0.0).`
+Variables : APIVOLT_MODE (local|demo), APIVOLT_PORT, APIVOLT_IN_DOCKER=1 (écoute 0.0.0.0).
+LLM (retouches) : APIVOLT_LLM_MODEL, APIVOLT_LLM_BASE_URL, APIVOLT_LLM_API_KEY, ou ~/.apivolt/settings.json.`
 
 async function main(argv: string[]): Promise<void> {
   if (argv.includes('--help') || argv.includes('-h')) {
@@ -41,12 +44,17 @@ async function main(argv: string[]): Promise<void> {
   const token = options.mode === 'local' ? randomBytes(24).toString('base64url') : undefined
   const clientDir = fileURLToPath(new URL('../client', import.meta.url))
   const hasClient = existsSync(path.join(clientDir, 'index.html'))
-  const app = createApp({ ...options, projectsDir, token }, hasClient ? { clientDir } : {})
+  // Réglages LLM lus en mode local seulement (la démo n'appelle jamais de modèle). Jamais la clé dans le journal.
+  const llm = options.mode === 'local' ? loadLlmSettingsOrWarn(process.env, os.homedir()) : undefined
+  const app = createApp({ ...options, projectsDir, token, ...(llm ? { llm } : {}) }, hasClient ? { clientDir } : {})
 
   const server = serve({ fetch: app.fetch, hostname: options.host, port: options.port }, () => {
     const url = token ? `http://127.0.0.1:${options.port}/?token=${token}` : `http://127.0.0.1:${options.port}/`
     console.log(`Apivolt (mode ${options.mode}) — projets : ${projectsDir}`)
     if (!hasClient) console.log('Interface non compilée : lancez « npm run build ».')
+    if (options.mode === 'local') {
+      console.log(llm ? `Modèle LLM : ${llm.model}` : 'Aucun modèle LLM configuré : retouches désactivées.')
+    }
     console.log(`Ouvrez : ${url}`)
     if (options.open && token && !openBrowser(url)) console.log('Ouverture automatique impossible : copiez le lien.')
   })

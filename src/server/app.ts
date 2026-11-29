@@ -1,9 +1,11 @@
 import { serveStatic } from '@hono/node-server/serve-static'
 import { Hono } from 'hono'
+import { createLlmClient, type LlmCaller } from './llm/client.js'
 import type { ServerOptions } from './options.js'
 import { ProjectStore } from './projects/store.js'
 import { relayFetch, type RelayFetchOptions } from './relay/fetch.js'
 import { jsonError, makeRedactor } from './routes/errors.js'
+import { llmRoutes } from './routes/llm.js'
 import { projectRoutes } from './routes/projects.js'
 import { relayRoutes } from './routes/relay.js'
 import { localGuard } from './security/local-guard.js'
@@ -11,6 +13,8 @@ import { localGuard } from './security/local-guard.js'
 /** Dépendances injectables (tests) et emplacement du client compilé. */
 export type AppDeps = {
   relayFetch?: typeof relayFetch
+  /** Remplace le client construit depuis `options.llm` (tests). */
+  llmCaller?: LlmCaller
   /** Dossier `dist/client` (absolu) ; sans lui, aucun fichier statique n'est servi. */
   clientDir?: string
 }
@@ -38,6 +42,11 @@ export function createApp(options: ServerOptions, deps: AppDeps = {}): Hono {
 
   app.get('/api/health', (c) => c.json({ ok: true }))
   app.get('/api/mode', (c) => c.json({ mode: options.mode }))
+  if (options.mode === 'local') {
+    // Mode démo : aucun appel LLM, les routes n'existent pas (404).
+    const llm = deps.llmCaller ?? (options.llm ? createLlmClient(options.llm) : undefined)
+    app.route('/api', llmRoutes(store, llm, options.llm?.model, redact))
+  }
   app.route('/api/projects', projectRoutes(store, redact))
   app.route('/api/relay', relayRoutes(store, fetchOptions, deps.relayFetch ?? relayFetch, redact))
   app.all('/api/*', (c) => jsonError(c, 404, 'Route inconnue.'))
