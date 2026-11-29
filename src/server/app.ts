@@ -15,6 +15,8 @@ export type AppDeps = {
   relayFetch?: typeof relayFetch
   /** Remplace le client construit depuis `options.llm` (tests). */
   llmCaller?: LlmCaller
+  /** Budget total d'une retouche en ms (tests). */
+  retouchBudgetMs?: number
   /** Dossier `dist/client` (absolu) ; sans lui, aucun fichier statique n'est servi. */
   clientDir?: string
 }
@@ -45,7 +47,14 @@ export function createApp(options: ServerOptions, deps: AppDeps = {}): Hono {
   if (options.mode === 'local') {
     // Mode démo : aucun appel LLM, les routes n'existent pas (404).
     const llm = deps.llmCaller ?? (options.llm ? createLlmClient(options.llm) : undefined)
-    app.route('/api', llmRoutes(store, llm, options.llm?.model, redact))
+    app.route(
+      '/api',
+      llmRoutes(
+        store,
+        { llm, model: options.llm?.model, ...(deps.retouchBudgetMs ? { budgetMs: deps.retouchBudgetMs } : {}) },
+        redact,
+      ),
+    )
   }
   app.route('/api/projects', projectRoutes(store, redact))
   app.route('/api/relay', relayRoutes(store, fetchOptions, deps.relayFetch ?? relayFetch, redact))

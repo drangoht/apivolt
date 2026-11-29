@@ -10,15 +10,23 @@ import {
 import type { OpenApiDoc } from '../../shared/operations.js'
 import { sensitiveChanges } from '../projects/sensitive.js'
 import { minifySpec } from '../spec/minify.js'
-import type { LlmCaller, LlmMessage } from './client.js'
+import { LlmAbortedError, type LlmCaller, type LlmMessage } from './client.js'
 
 /** Taille maximale de la spec réduite dans le prompt (caractères). */
 export const MAX_SPEC_CHARS = 60_000
 /** Une tentative + deux reprises au plus. */
 export const MAX_ATTEMPTS = 3
 const MAX_ERRORS_SENT = 30
+/** Budget total d'une retouche, toutes tentatives comprises. */
+export const RETOUCH_BUDGET_MS = 180_000
 
 export type RetouchArgs = { spec: OpenApiDoc; config: ApivoltConfig; instruction: string; page?: string }
+export type RetouchOptions = {
+  /** Annulation venue de l'appelant (client HTTP parti). */
+  signal?: AbortSignal
+  /** Budget total en ms (180 s par défaut) ; dépassé → `LlmAbortedError('timeout')`. */
+  budgetMs?: number
+}
 export type RetouchResult = { ok: true; config: ApivoltConfig } | { ok: false; errors: string[] }
 
 let schemaText: string | undefined
@@ -61,7 +69,7 @@ export function buildUserPrompt(args: RetouchArgs): string {
     `OpenAPI spec (${specNote}), between <<<SPEC and SPEC>>>:`,
     `<<<SPEC\n${specText}\nSPEC>>>`,
     'Current configuration, between <<<CONFIG and CONFIG>>>:',
-    `<<<CONFIG\n${JSON.stringify(args.config)}\nCONFIG>>>`,
+    `<<<CONFIG\n${neutralize(JSON.stringify(args.config))}\nCONFIG>>>`,
   ]
   if (args.page !== undefined) {
     parts.push(`Target page: "${args.page}". Apply the instruction to this page (other pages change only if required).`)
@@ -119,19 +127,53 @@ function validate(reply: string, args: RetouchArgs): RetouchResult {
   return { ok: true, config: parsed.config }
 }
 
+/** Rejette dès que `signal` se déclenche, même si l'appelant LLM ne l'écoute pas (budget garanti). */
+function untilAborted<T>(promise: Promise<T>, signal: AbortSignal): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const onAbort = () => reject(new Error('aborted'))
+    signal.addEventListener('abort', onAbort, { once: true })
+    promise.then(
+      (value) => {
+        signal.removeEventListener('abort', onAbort)
+        resolve(value)
+      },
+      (err: unknown) => {
+        signal.removeEventListener('abort', onAbort)
+        reject(err instanceof Error ? err : new Error(String(err)))
+      },
+    )
+  })
+}
+
 /**
  * Retouche d'une config par le LLM. La sortie du modèle n'est pas fiable (consigne cachée dans une spec ou une page
  * de documentation) : elle n'est acceptée que si elle passe toute la validation. Les erreurs d'appel
- * (`LlmCallError`) sont propagées.
+ * (`LlmCallError`) sont propagées. Budget total et annulation : `LlmAbortedError` (`timeout` ou `aborted`), aucune
+ * tentative supplémentaire n'est lancée une fois le signal déclenché.
  */
-export async function retouchConfig(args: RetouchArgs, llm: LlmCaller): Promise<RetouchResult> {
+export async function retouchConfig(
+  args: RetouchArgs,
+  llm: LlmCaller,
+  options: RetouchOptions = {},
+): Promise<RetouchResult> {
+  const budget = AbortSignal.timeout(options.budgetMs ?? RETOUCH_BUDGET_MS)
+  const signal = options.signal ? AbortSignal.any([options.signal, budget]) : budget
+  const aborted = () => new LlmAbortedError(budget.aborted ? 'timeout' : 'aborted')
   const messages: LlmMessage[] = [
     { role: 'system', content: buildSystemPrompt() },
     { role: 'user', content: buildUserPrompt(args) },
   ]
   let errors: string[] = []
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
-    const reply = await llm([...messages])
+    if (signal.aborted) throw aborted()
+    let reply: string
+    try {
+      reply = await untilAborted(llm([...messages], signal), signal)
+    } catch (err) {
+      if (signal.aborted) throw aborted()
+      throw err
+    }
+    if (signal.aborted) throw aborted()
     const result = validate(reply, args)
     if (result.ok) return result
     errors = result.errors

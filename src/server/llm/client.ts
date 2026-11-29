@@ -1,10 +1,10 @@
-import OpenAI, { APIConnectionTimeoutError, APIError } from 'openai'
+import OpenAI, { APIConnectionTimeoutError, APIError, APIUserAbortError } from 'openai'
 import type { LlmSettings } from './settings.js'
 
 export type LlmMessage = { role: 'system' | 'user' | 'assistant'; content: string }
 
-/** Seul point de contact avec le réseau pour le LLM ; injectable dans les tests. */
-export type LlmCaller = (messages: LlmMessage[]) => Promise<string>
+/** Seul point de contact avec le réseau pour le LLM ; injectable dans les tests. `signal` interrompt l'appel. */
+export type LlmCaller = (messages: LlmMessage[], signal?: AbortSignal) => Promise<string>
 
 /** Erreur d'appel au modèle, au message sûr (statut ou cause, jamais le texte du fournisseur ni la clé). */
 export class LlmCallError extends Error {
@@ -14,14 +14,25 @@ export class LlmCallError extends Error {
   }
 }
 
+/** Appel interrompu : budget total dépassé (`timeout`) ou client parti / annulation (`aborted`). */
+export class LlmAbortedError extends Error {
+  readonly reason: 'timeout' | 'aborted'
+  constructor(reason: 'timeout' | 'aborted') {
+    super(reason === 'timeout' ? 'Délai total de la retouche dépassé.' : 'Retouche interrompue.')
+    this.name = 'LlmAbortedError'
+    this.reason = reason
+  }
+}
+
 export const LLM_TIMEOUT_MS = 120_000
 export const LLM_TEMPERATURE = 0.2
 const DEFAULT_BASE_URL = 'https://api.openai.com/v1'
 
 type ClientDeps = { fetch?: (url: string | URL | Request, init?: RequestInit) => Promise<Response> }
 
-function safeError(err: unknown): LlmCallError {
+function safeError(err: unknown): LlmCallError | LlmAbortedError {
   if (err instanceof LlmCallError) return err
+  if (err instanceof APIUserAbortError) return new LlmAbortedError('aborted')
   if (err instanceof APIConnectionTimeoutError) return new LlmCallError('Appel au modèle impossible (délai dépassé).')
   if (err instanceof APIError && typeof err.status === 'number') {
     return new LlmCallError(`Appel au modèle impossible (HTTP ${err.status}).`)
@@ -40,17 +51,17 @@ export function createLlmClient(settings: LlmSettings, deps: ClientDeps = {}): L
     // Ollama n'exige pas de clé, mais le SDK en veut une.
     apiKey: settings.apiKey ?? 'sans-cle',
     timeout: LLM_TIMEOUT_MS,
-    maxRetries: 1,
+    // Pas de nouvel essai du SDK : les reprises sont celles de la retouche, sous un budget total.
+    maxRetries: 0,
     ...(deps.fetch ? { fetch: deps.fetch } : {}),
   })
-  return async (messages) => {
+  return async (messages, signal) => {
     let content: string | null | undefined
     try {
-      const completion = await client.chat.completions.create({
-        model: settings.model,
-        messages,
-        temperature: LLM_TEMPERATURE,
-      })
+      const completion = await client.chat.completions.create(
+        { model: settings.model, messages, temperature: LLM_TEMPERATURE },
+        signal ? { signal } : undefined,
+      )
       content = completion.choices?.[0]?.message?.content
     } catch (err) {
       throw safeError(err)

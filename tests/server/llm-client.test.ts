@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { createLlmClient, LlmCallError } from '../../src/server/llm/client.js'
+import { createLlmClient, LlmAbortedError, LlmCallError } from '../../src/server/llm/client.js'
 
 function jsonResponse(status: number, body: unknown) {
   return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
@@ -33,6 +33,28 @@ describe('createLlmClient', () => {
     expect(err).toBeInstanceOf(LlmCallError)
     expect((err as Error).message).toContain('401')
     expect((err as Error).message).not.toContain('sk-test-secret')
+  })
+
+  it('aucun nouvel essai du SDK (maxRetries 0) : un 500 donne un seul appel réseau', async () => {
+    const fetch = vi.fn(async () => jsonResponse(500, { error: { message: 'boum' } }))
+    const llm = createLlmClient({ model: 'm', baseUrl: 'https://llm.test/v1' }, { fetch })
+    await expect(llm([{ role: 'user', content: 'x' }])).rejects.toThrow(LlmCallError)
+    expect(fetch).toHaveBeenCalledTimes(1)
+  })
+
+  it('signal déclenché : LlmAbortedError, requête annulée', async () => {
+    const fetch = vi.fn(
+      (_url: string | URL | Request, init?: RequestInit) =>
+        new Promise<Response>((_resolve, reject) => {
+          init?.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')), { once: true })
+        }),
+    )
+    const llm = createLlmClient({ model: 'm', baseUrl: 'https://llm.test/v1' }, { fetch })
+    const controller = new AbortController()
+    const pending = llm([{ role: 'user', content: 'x' }], controller.signal)
+    setTimeout(() => controller.abort(), 10)
+    await expect(pending).rejects.toBeInstanceOf(LlmAbortedError)
+    expect(fetch).toHaveBeenCalledTimes(1)
   })
 
   it('réponse sans contenu : LlmCallError', async () => {
