@@ -47,8 +47,10 @@ l'API OpenAI. Variables d'environnement :
 | `APIVOLT_LLM_MODEL` | nom du modèle (obligatoire pour activer les retouches) |
 | `APIVOLT_LLM_BASE_URL` | URL du service (défaut : OpenAI) |
 | `APIVOLT_LLM_API_KEY` | clé d'API |
+| `APIVOLT_LLM_TIMEOUT` | délai d'un appel au modèle, en secondes (défaut : 120 ; de 10 à 3600). Le budget total d'une retouche en vaut 1,5 fois |
 
-Ou le fichier `~/.apivolt/settings.json` (les variables l'emportent, champ par champ) :
+Ou le fichier `~/.apivolt/settings.json` (les variables l'emportent, champ par champ ; champs `baseUrl`, `apiKey`,
+`model`, `timeoutSeconds`) :
 
 ```json
 { "model": "gpt-4o-mini", "apiKey": "<votre clé>" }
@@ -67,6 +69,15 @@ APIVOLT_LLM_BASE_URL=http://127.0.0.1:11434/v1 APIVOLT_LLM_MODEL=<modèle> npx a
 
 Avec Docker, passez les mêmes variables avec `-e`. Ollama sur la machine hôte :
 `http://host.docker.internal:11434/v1`.
+
+**Modèle local (LM Studio, Ollama…)** : une retouche envoie la spec, la configuration et les consignes, soit souvent
+10 000 tokens ou plus. Chargez le modèle avec un contexte d'au moins 32 768 tokens (LM Studio : réglage *Context
+Length* du modèle, 4 096 par défaut ; Ollama : `num_ctx`), sinon l'appel est refusé (« Le contexte du modèle est trop
+petit… »). Un modèle lent, ou qui déborde de la mémoire de la carte graphique, peut demander un délai plus long :
+
+```json
+{ "baseUrl": "http://127.0.0.1:1234/v1", "model": "<modèle>", "timeoutSeconds": 600 }
+```
 
 ## Sécurité
 

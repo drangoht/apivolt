@@ -73,6 +73,22 @@ describe('loadLlmSettings', () => {
     }
   })
 
+  it('timeoutSeconds : fichier, puis APIVOLT_LLM_TIMEOUT qui l’emporte', async () => {
+    await writeSettings(JSON.stringify({ model: 'm', timeoutSeconds: 600 }))
+    expect(loadLlmSettings({}, home)).toEqual({ model: 'm', timeoutSeconds: 600 })
+    expect(loadLlmSettings({ APIVOLT_LLM_TIMEOUT: '300' }, home)).toEqual({ model: 'm', timeoutSeconds: 300 })
+    expect(loadLlmSettings({ APIVOLT_LLM_TIMEOUT: '' }, home)).toEqual({ model: 'm', timeoutSeconds: 600 })
+  })
+
+  it.each(['abc', '5', '4000', '12.5', '-30'])('APIVOLT_LLM_TIMEOUT=%s refusé', (value) => {
+    expect(() => loadLlmSettings({ APIVOLT_LLM_MODEL: 'm', APIVOLT_LLM_TIMEOUT: value }, home)).toThrow(/APIVOLT_LLM_TIMEOUT/)
+  })
+
+  it.each([5, 4000, 30.5, '600'])('timeoutSeconds=%s refusé dans le fichier', async (value) => {
+    await writeSettings(JSON.stringify({ model: 'm', timeoutSeconds: value }))
+    expect(() => loadLlmSettings({}, home)).toThrow(/timeoutSeconds/)
+  })
+
   it('baseUrl non http(s) refusée', async () => {
     expect(() => loadLlmSettings({ APIVOLT_LLM_MODEL: 'm', APIVOLT_LLM_BASE_URL: 'file:///etc' }, home)).toThrow(
       LlmSettingsError,

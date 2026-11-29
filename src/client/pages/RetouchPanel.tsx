@@ -6,7 +6,7 @@ import { ErrorAlert } from '../components/ErrorAlert.js'
 import { LlmSetupHelp } from '../components/LlmSetupHelp.js'
 import { Button } from '../components/ui/button.js'
 import { Label } from '../components/ui/label.js'
-import { errorLines } from '../errors.js'
+import { errorLines, providerErrorLines } from '../errors.js'
 import { ProjectProvider, useProjectContext } from '../project-context.js'
 import { changedPageIds } from '../renderer/config-diff.js'
 import { ConfigDiff } from '../renderer/ConfigDiff.js'
@@ -29,17 +29,15 @@ function RetouchError({ error }: { error: unknown }) {
       return (
         <ErrorAlert
           title="La retouche a pris trop de temps"
-          lines={['Le modèle n’a pas répondu dans le délai imparti (3 minutes). Essayez une instruction plus précise ou limitée à une page.']}
+          lines={[
+            error.message,
+            'Essayez une instruction plus précise ou limitée à une page. Avec un modèle local lent, allongez le délai (timeoutSeconds dans ~/.apivolt/settings.json).',
+          ]}
         />
       )
     }
     if (error.status === 502) {
-      return (
-        <ErrorAlert
-          title="Le fournisseur du modèle a renvoyé une erreur"
-          lines={[error.message, 'Vérifiez le nom du modèle, la clé d’API et l’adresse du fournisseur.']}
-        />
-      )
+      return <ErrorAlert title="Le fournisseur du modèle a renvoyé une erreur" lines={providerErrorLines(error.message)} />
     }
     if (error.status === 422) return <ErrorAlert title="Proposition invalide" lines={[error.message, ...(error.details ?? [])]} />
   }

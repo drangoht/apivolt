@@ -8,6 +8,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createApp } from './app.js'
 import { loadDemo } from './demo/demo-mode.js'
+import { llmTimeoutMs } from './llm/client.js'
 import { loadLlmSettingsOrWarn } from './llm/settings.js'
 import { openBrowser } from './open-browser.js'
 import { dockerLocalWarning, loadOptions, OptionsError, type CliOptions } from './options.js'
@@ -66,7 +67,11 @@ async function main(argv: string[]): Promise<void> {
     console.log(`Apivolt (mode ${options.mode}) — projets : ${projectsDir}`)
     if (!hasClient) console.log('Interface non compilée : lancez « npm run build ».')
     if (options.mode === 'local') {
-      console.log(llm ? `Modèle LLM : ${llm.model}` : 'Aucun modèle LLM configuré : retouches désactivées.')
+      console.log(
+        llm
+          ? `Modèle LLM : ${llm.model} (délai par appel : ${Math.round(llmTimeoutMs(llm) / 1000)} s)`
+          : 'Aucun modèle LLM configuré : retouches désactivées.',
+      )
     }
     console.log(`Ouvrez : ${url}`)
     const dockerWarning = dockerLocalWarning(options)

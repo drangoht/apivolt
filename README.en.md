@@ -47,8 +47,10 @@ Environment variables:
 | `APIVOLT_LLM_MODEL` | model name (required to enable tweaks) |
 | `APIVOLT_LLM_BASE_URL` | service URL (default: OpenAI) |
 | `APIVOLT_LLM_API_KEY` | API key |
+| `APIVOLT_LLM_TIMEOUT` | timeout of one model call, in seconds (default: 120; 10 to 3600). A tweak's total budget is 1.5 times that |
 
-Or the `~/.apivolt/settings.json` file (variables win, field by field):
+Or the `~/.apivolt/settings.json` file (variables win, field by field; fields `baseUrl`, `apiKey`, `model`,
+`timeoutSeconds`):
 
 ```json
 { "model": "gpt-4o-mini", "apiKey": "<your key>" }
@@ -67,6 +69,15 @@ APIVOLT_LLM_BASE_URL=http://127.0.0.1:11434/v1 APIVOLT_LLM_MODEL=<model> npx api
 
 With Docker, pass the same variables with `-e`. Ollama on the host machine:
 `http://host.docker.internal:11434/v1`.
+
+**Local model (LM Studio, Ollama…)**: a tweak sends the spec, the configuration and the instructions, often 10,000
+tokens or more. Load the model with a context of at least 32,768 tokens (LM Studio: the model's *Context Length*
+setting, 4,096 by default; Ollama: `num_ctx`), otherwise the call is refused ("Le contexte du modèle est trop
+petit…", the context is too small). A slow model, or one that overflows the GPU memory, may need a longer timeout:
+
+```json
+{ "baseUrl": "http://127.0.0.1:1234/v1", "model": "<model>", "timeoutSeconds": 600 }
+```
 
 ## Security
 

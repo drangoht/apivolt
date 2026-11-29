@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useRef, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { ApiError, api, useLlmStatus } from '../api.js'
-import { errorLines } from '../errors.js'
+import { errorLines, providerErrorLines } from '../errors.js'
 import { ErrorAlert } from './ErrorAlert.js'
 import { LlmSetupHelp } from './LlmSetupHelp.js'
 import { Button } from './ui/button.js'
@@ -16,17 +16,15 @@ function DocsError({ error }: { error: unknown }) {
       return (
         <ErrorAlert
           title="La génération a pris trop de temps"
-          lines={['Le modèle n’a pas répondu dans le délai imparti (3 minutes). Essayez une adresse plus précise (la page de référence de l’API).']}
+          lines={[
+            error.message,
+            'Essayez une adresse plus précise (la page de référence de l’API). Avec un modèle local lent, allongez le délai (timeoutSeconds dans ~/.apivolt/settings.json).',
+          ]}
         />
       )
     }
     if (error.status === 502) {
-      return (
-        <ErrorAlert
-          title="Le fournisseur du modèle a renvoyé une erreur"
-          lines={[error.message, 'Vérifiez le nom du modèle, la clé d’API et l’adresse du fournisseur.']}
-        />
-      )
+      return <ErrorAlert title="Le fournisseur du modèle a renvoyé une erreur" lines={providerErrorLines(error.message)} />
     }
     return <ErrorAlert title="Import refusé" lines={[error.message, ...(error.details ?? [])]} />
   }

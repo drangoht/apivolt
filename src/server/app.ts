@@ -1,7 +1,7 @@
 import { serveStatic } from '@hono/node-server/serve-static'
 import { Hono, type Context } from 'hono'
 import { demoHostGuard, demoProjectRoutes, demoSecurityHeaders } from './demo/demo-mode.js'
-import { createLlmClient, type LlmCaller } from './llm/client.js'
+import { createLlmClient, llmBudgetMs, type LlmCaller } from './llm/client.js'
 import { createDocsFetcher, type FetchPage } from './llm/crawl.js'
 import type { ServerOptions } from './options.js'
 import { ProjectStore } from './projects/store.js'
@@ -86,7 +86,8 @@ export function createApp(options: ServerOptions, deps: AppDeps = {}): Hono {
           model: options.llm?.model,
           // Mode local : la documentation peut être sur le réseau privé (le mode démo n'a pas cette route).
           fetchPage: deps.docsFetchPage ?? createDocsFetcher({ blockPrivate: false }),
-          ...(deps.retouchBudgetMs ? { budgetMs: deps.retouchBudgetMs } : {}),
+          // Budget total : 1,5 fois le délai d'un appel (180 s par défaut, plus si timeoutSeconds est réglé).
+          budgetMs: deps.retouchBudgetMs ?? llmBudgetMs(options.llm),
         },
         redact,
       ),
