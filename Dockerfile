@@ -25,6 +25,6 @@ RUN mkdir -p /data && chown node:node /data
 USER node
 EXPOSE 4317
 VOLUME /data
-HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-  CMD ["node", "-e", "fetch('http://127.0.0.1:'+(process.env.APIVOLT_PORT||4317)+'/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+# En mode démo, le garde d'hôte (421) s'applique aussi à /api/health : la sonde envoie l'hôte public attendu.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3   CMD ["node", "-e", "const p=process.env.APIVOLT_PORT||4317;fetch('http://127.0.0.1:'+p+'/api/health',{headers:{host:process.env.APIVOLT_PUBLIC_HOST||'127.0.0.1:'+p}}).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
 CMD ["node", "dist/server/cli.js", "/data", "--no-open"]

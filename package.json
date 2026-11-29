@@ -2,6 +2,10 @@
   "name": "apivolt",
   "version": "2.0.0-dev",
   "description": "Apivolt : de la spec OpenAPI à une interface que l'on utilise, retouchée en langage naturel.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/drangoht/ApiToAppGenerator.git"
+  },
   "files": [
     "dist",
     "demo",

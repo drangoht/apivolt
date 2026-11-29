@@ -23,6 +23,8 @@ npm pack --dry-run                        # contenu du paquet (champ `files` : d
   démo publique (mode démo, `127.0.0.1:3000`, nginx pose `X-Real-IP`).
 - `.github/workflows/ci.yml` : push/PR = lint, typecheck, test, build ; étiquette `v*` = image Docker Hub, `npm publish`,
   déploiement SSH de la démo (secrets : DOCKERHUB_*, NPM_TOKEN, SSH_*). `npm publish` lance build + tests (`prepublishOnly`).
+- Avant d'étiqueter `vX.Y.Z` : version de `package.json` = X.Y.Z (`npm publish` publie cette version) ; le job de déploiement
+  suppose `docker-compose.demo.yml` déjà présent dans `SSH_DEPLOY_PATH` sur le serveur (le copier depuis `deploy/`).
 - `README.md` (FR) et `README.en.md` : à tenir synchrones.
 
 ## Architecture

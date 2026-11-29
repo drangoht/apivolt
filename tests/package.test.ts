@@ -23,3 +23,15 @@ describe('paquet npm', () => {
     expect(pkg.bin.apivolt).toBe('dist/server/cli.js')
   })
 })
+
+describe('livraison', () => {
+  it("la sonde Docker envoie l'hôte public (garde d'hôte du mode démo)", () => {
+    const dockerfile = readFileSync(new URL('../Dockerfile', import.meta.url), 'utf8')
+    expect(dockerfile).toMatch(/HEALTHCHECK[\s\S]*host:process\.env\.APIVOLT_PUBLIC_HOST/)
+  })
+
+  it('repository déclaré (npm publish --provenance)', () => {
+    const full = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { repository?: { url?: string } }
+    expect(full.repository?.url).toContain('github.com/drangoht/ApiToAppGenerator')
+  })
+})
