@@ -286,6 +286,9 @@ describe('routes LLM', () => {
       port: PORT,
       token: TOKEN,
       ...(opts.model ? { llm: { model: opts.model, apiKey: 'sk-ne-pas-divulguer' } } : {}),
+      ...(opts.mode === 'demo'
+        ? { publicHost: HOST, demo: { allowHosts: [], retouches: new Map(), operations: new Map() } }
+        : {}),
     }
     return createApp(options, opts.llm ? { llmCaller: opts.llm } : {})
   }

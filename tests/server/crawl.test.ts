@@ -296,7 +296,16 @@ describe('POST /api/projects/from-docs', () => {
     })
 
   function makeApp(opts: { mode?: ServerOptions['mode']; llm?: LlmCaller; fetchPage?: FetchPage } = {}) {
-    const options: ServerOptions = { mode: opts.mode ?? 'local', projectsDir: tmp, host: '127.0.0.1', port: PORT, token: TOKEN }
+    const options: ServerOptions = {
+      mode: opts.mode ?? 'local',
+      projectsDir: tmp,
+      host: '127.0.0.1',
+      port: PORT,
+      token: TOKEN,
+      ...(opts.mode === 'demo'
+        ? { publicHost: HOST, demo: { allowHosts: [], retouches: new Map(), operations: new Map() } }
+        : {}),
+    }
     return createApp(options, {
       ...(opts.llm ? { llmCaller: opts.llm } : {}),
       ...(opts.fetchPage ? { docsFetchPage: opts.fetchPage } : {}),

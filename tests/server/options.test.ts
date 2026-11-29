@@ -33,7 +33,7 @@ describe('loadOptions', () => {
   })
 
   it('APIVOLT_MODE=demo', () => {
-    expect(loadOptions([], { APIVOLT_MODE: 'demo' }).mode).toBe('demo')
+    expect(loadOptions([], { APIVOLT_MODE: 'demo', APIVOLT_PUBLIC_HOST: 'demo.example' }).mode).toBe('demo')
   })
 
   it('refuse les valeurs invalides', () => {

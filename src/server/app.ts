@@ -1,5 +1,6 @@
 import { serveStatic } from '@hono/node-server/serve-static'
 import { Hono } from 'hono'
+import { demoHostGuard, demoProjectRoutes, demoSecurityHeaders } from './demo/demo-mode.js'
 import { createLlmClient, type LlmCaller } from './llm/client.js'
 import { createDocsFetcher, type FetchPage } from './llm/crawl.js'
 import type { ServerOptions } from './options.js'
@@ -10,6 +11,7 @@ import { llmRoutes } from './routes/llm.js'
 import { projectRoutes } from './routes/projects.js'
 import { relayRoutes } from './routes/relay.js'
 import { localGuard } from './security/local-guard.js'
+import { clientIp, rateLimit } from './security/rate-limit.js'
 
 /** Dépendances injectables (tests) et emplacement du client compilé. */
 export type AppDeps = {
@@ -35,15 +37,24 @@ export function createApp(options: ServerOptions, deps: AppDeps = {}): Hono {
     c.header('X-Frame-Options', 'DENY')
   })
 
+  let fetchOptions: RelayFetchOptions
+  let allowOperation: ((projectId: string, operation: string) => boolean) | undefined
+  const demo = options.demo
   if (options.mode === 'local') {
     if (!options.token) throw new Error('Mode local : jeton de session obligatoire.')
     app.use('*', localGuard(options.token, { port: options.port, inDocker: options.inDocker ?? false }))
+    fetchOptions = { blockPrivate: false }
+  } else {
+    // Mode démo : public, sans compte. Pas de jeton, mais hôte imposé, limite de débit et liste blanche figée.
+    if (!options.publicHost) throw new Error('Mode démo : hôte public (APIVOLT_PUBLIC_HOST) obligatoire.')
+    if (!demo) throw new Error('Mode démo : projets de démo non chargés.')
+    app.use('*', demoSecurityHeaders())
+    app.use('*', demoHostGuard(options.publicHost))
+    const trustProxy = options.trustProxy ?? false
+    app.use('/api/*', rateLimit({ windowMs: 60_000, max: 60, keyOf: (c) => clientIp(c, trustProxy) }))
+    fetchOptions = { blockPrivate: true, allowHosts: demo.allowHosts }
+    allowOperation = (projectId, operation) => demo.operations.get(projectId)?.has(operation) ?? false
   }
-
-  const fetchOptions: RelayFetchOptions =
-    options.mode === 'demo'
-      ? { blockPrivate: true, ...(options.allowHosts ? { allowHosts: options.allowHosts } : {}) }
-      : { blockPrivate: false }
 
   app.get('/api/health', (c) => c.json({ ok: true }))
   app.get('/api/mode', (c) => c.json({ mode: options.mode }))
@@ -65,8 +76,9 @@ export function createApp(options: ServerOptions, deps: AppDeps = {}): Hono {
       ),
     )
   }
+  if (options.mode === 'demo' && demo) app.route('/api/projects', demoProjectRoutes(demo))
   app.route('/api/projects', projectRoutes(store, redact))
-  app.route('/api/relay', relayRoutes(store, fetchOptions, deps.relayFetch ?? relayFetch, redact))
+  app.route('/api/relay', relayRoutes(store, fetchOptions, deps.relayFetch ?? relayFetch, redact, allowOperation))
   app.all('/api/*', (c) => jsonError(c, 404, 'Route inconnue.'))
 
   if (deps.clientDir) {

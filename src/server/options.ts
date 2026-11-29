@@ -1,3 +1,4 @@
+import { defaultDemoDir, type DemoData } from './demo/demo-mode.js'
 import type { LlmSettings } from './llm/settings.js'
 
 export type ServerMode = 'local' | 'demo'
@@ -9,9 +10,14 @@ export interface ServerOptions {
   port: number
   /** Jeton de session, obligatoire en mode local. */
   token?: string
-  allowHosts?: string[]
   /** `APIVOLT_IN_DOCKER=1` : écoute 0.0.0.0, `Host` accepté sur tout port. */
   inDocker?: boolean
+  /** Mode démo (obligatoire) : valeur exacte attendue de l'en-tête `Host` (`APIVOLT_PUBLIC_HOST`, minuscules). */
+  publicHost?: string
+  /** Mode démo : `APIVOLT_TRUST_PROXY=1`, l'IP du client vient de `X-Real-IP` (posé par nginx). */
+  trustProxy?: boolean
+  /** Mode démo (obligatoire) : projets lus au démarrage par `loadDemo` (hôtes autorisés, retouches préparées). */
+  demo?: DemoData
   /** Réglages LLM (mode local) ; lus par la CLI via `loadLlmSettings`, jamais renvoyés au client. */
   llm?: LlmSettings
 }
@@ -41,6 +47,8 @@ export function parsePort(value: string, label: string): number {
 /**
  * `apivolt [dossier] [--port n] [--no-open]` + variables `APIVOLT_MODE` (local|demo), `APIVOLT_PORT` (4317 par
  * défaut, `--port` l'emporte) et `APIVOLT_IN_DOCKER` (`1` : écoute 0.0.0.0, pas d'ouverture du navigateur).
+ * Mode démo : `APIVOLT_PUBLIC_HOST` (obligatoire), `APIVOLT_DEMO_DIR` (défaut : `demo/projects` du paquet) et
+ * `APIVOLT_TRUST_PROXY=1` (IP du client lue dans `X-Real-IP`).
  * Le jeton n'est pas lu ici : la CLI le génère à chaque lancement.
  */
 export function loadOptions(argv: readonly string[], env: Readonly<Record<string, string | undefined>>): CliOptions {
@@ -66,12 +74,23 @@ export function loadOptions(argv: readonly string[], env: Readonly<Record<string
     else throw new OptionsError(`Argument en trop : ${arg}`)
   }
 
+  const common = { host: inDocker ? '0.0.0.0' : '127.0.0.1', port, inDocker }
+  if (modeRaw === 'local') return { mode: modeRaw, projectsDir: projectsDir ?? DEFAULT_PROJECTS_DIR, ...common, open }
+
+  // Mode démo : projets embarqués (ou APIVOLT_DEMO_DIR), hôte public obligatoire, jamais d'ouverture du navigateur.
+  if (projectsDir !== undefined) {
+    throw new OptionsError('Mode démo : le dossier des projets se règle par APIVOLT_DEMO_DIR, pas en argument.')
+  }
+  const publicHost = env.APIVOLT_PUBLIC_HOST?.trim().toLowerCase()
+  if (!publicHost) {
+    throw new OptionsError('Mode démo : APIVOLT_PUBLIC_HOST est obligatoire (ex. apivolt.example.com).')
+  }
   return {
     mode: modeRaw,
-    projectsDir: projectsDir ?? DEFAULT_PROJECTS_DIR,
-    host: inDocker ? '0.0.0.0' : '127.0.0.1',
-    port,
-    inDocker,
-    open,
+    projectsDir: env.APIVOLT_DEMO_DIR || defaultDemoDir(),
+    ...common,
+    open: false,
+    publicHost,
+    trustProxy: env.APIVOLT_TRUST_PROXY === '1',
   }
 }

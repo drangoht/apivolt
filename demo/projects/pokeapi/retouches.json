@@ -1,0 +1,3357 @@
+[
+  {
+    "id": "types-en-badges",
+    "instruction": "Affiche les types des Pokémon sous forme de badges colorés",
+    "page": "get-pokemon-id",
+    "config": {
+      "version": 1,
+      "name": "PokeAPI",
+      "api": {
+        "baseUrl": "https://pokeapi.co"
+      },
+      "auth": {
+        "type": "none"
+      },
+      "navigation": [
+        {
+          "page": "get-pokemon",
+          "label": "Pokémon"
+        },
+        {
+          "page": "get-type",
+          "label": "Types"
+        },
+        {
+          "page": "get-ability",
+          "label": "Talents"
+        },
+        {
+          "page": "get-move",
+          "label": "Capacités"
+        },
+        {
+          "page": "get-berry",
+          "label": "Baies"
+        },
+        {
+          "page": "get-item",
+          "label": "Objets"
+        },
+        {
+          "page": "get-generation",
+          "label": "Générations"
+        }
+      ],
+      "pages": [
+        {
+          "id": "get-pokemon",
+          "type": "list",
+          "operation": "GET /api/v2/pokemon/",
+          "items": "$.results",
+          "total": "$.count",
+          "pagination": {
+            "style": "offset",
+            "limit": "limit",
+            "offset": "offset"
+          },
+          "columns": [
+            {
+              "field": "$.name",
+              "label": "Nom",
+              "format": "text"
+            },
+            {
+              "field": "$.url",
+              "label": "URL",
+              "format": "link"
+            }
+          ],
+          "rowLink": {
+            "page": "get-pokemon-id",
+            "params": {
+              "id": "$.name"
+            }
+          }
+        },
+        {
+          "id": "get-pokemon-id",
+          "type": "detail",
+          "operation": "GET /api/v2/pokemon/{id}/",
+          "sections": [
+            {
+              "label": "Profil",
+              "fields": [
+                {
+                  "field": "$.sprites.front_default",
+                  "label": "Sprite",
+                  "format": "image"
+                },
+                {
+                  "field": "$.id",
+                  "label": "Numéro",
+                  "format": "number"
+                },
+                {
+                  "field": "$.name",
+                  "label": "Nom",
+                  "format": "text"
+                },
+                {
+                  "field": "$.height",
+                  "label": "Taille (dm)",
+                  "format": "number"
+                },
+                {
+                  "field": "$.weight",
+                  "label": "Poids (hg)",
+                  "format": "number"
+                },
+                {
+                  "field": "$.base_experience",
+                  "label": "Expérience de base",
+                  "format": "number"
+                }
+              ]
+            },
+            {
+              "label": "Types et talents",
+              "fields": [
+                {
+                  "field": "$.types[*].type.name",
+                  "label": "Types",
+                  "format": "badge",
+                  "badgeColors": {
+                    "normal": "gray",
+                    "fire": "red",
+                    "water": "blue",
+                    "grass": "green",
+                    "electric": "yellow",
+                    "ice": "blue",
+                    "fighting": "orange",
+                    "poison": "purple",
+                    "ground": "orange",
+                    "flying": "blue",
+                    "psychic": "purple",
+                    "bug": "green",
+                    "rock": "orange",
+                    "ghost": "purple",
+                    "dragon": "blue",
+                    "dark": "gray",
+                    "steel": "gray",
+                    "fairy": "purple"
+                  }
+                },
+                {
+                  "field": "$.abilities[*].ability.name",
+                  "label": "Talents",
+                  "format": "text"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "get-type",
+          "type": "list",
+          "operation": "GET /api/v2/type/",
+          "items": "$.results",
+          "total": "$.count",
+          "pagination": {
+            "style": "offset",
+            "limit": "limit",
+            "offset": "offset"
+          },
+          "columns": [
+            {
+              "field": "$.name",
+              "label": "Nom",
+              "format": "text"
+            },
+            {
+              "field": "$.url",
+              "label": "URL",
+              "format": "link"
+            }
+          ],
+          "rowLink": {
+            "page": "get-type-id",
+            "params": {
+              "id": "$.name"
+            }
+          }
+        },
+        {
+          "id": "get-type-id",
+          "type": "detail",
+          "operation": "GET /api/v2/type/{id}/",
+          "sections": [
+            {
+              "label": "Général",
+              "fields": [
+                {
+                  "field": "$.name",
+                  "label": "Nom",
+                  "format": "text"
+                },
+                {
+                  "field": "$.id",
+                  "label": "Numéro",
+                  "format": "number"
+                },
+                {
+                  "field": "$.generation.name",
+                  "label": "Génération",
+                  "format": "text"
+                },
+                {
+                  "field": "$.move_damage_class.name",
+                  "label": "Classe de dégâts",
+                  "format": "text"
+                }
+              ]
+            },
+            {
+              "label": "Efficacité",
+              "fields": [
+                {
+                  "field": "$.damage_relations.double_damage_to[*].name",
+                  "label": "Très efficace contre",
+                  "format": "text"
+                },
+                {
+                  "field": "$.damage_relations.half_damage_to[*].name",
+                  "label": "Peu efficace contre",
+                  "format": "text"
+                },
+                {
+                  "field": "$.damage_relations.no_damage_to[*].name",
+                  "label": "Sans effet sur",
+                  "format": "text"
+                },
+                {
+                  "field": "$.damage_relations.double_damage_from[*].name",
+                  "label": "Vulnérable à",
+                  "format": "text"
+                },
+                {
+                  "field": "$.damage_relations.half_damage_from[*].name",
+                  "label": "Résiste à",
+                  "format": "text"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "get-ability",
+          "type": "list",
+          "operation": "GET /api/v2/ability/",
+          "items": "$.results",
+          "total": "$.count",
+          "pagination": {
+            "style": "offset",
+            "limit": "limit",
+            "offset": "offset"
+          },
+          "columns": [
+            {
+              "field": "$.name",
+              "label": "Nom",
+              "format": "text"
+            },
+            {
+              "field": "$.url",
+              "label": "URL",
+              "format": "link"
+            }
+          ],
+          "rowLink": {
+            "page": "get-ability-id",
+            "params": {
+              "id": "$.name"
+            }
+          }
+        },
+        {
+          "id": "get-ability-id",
+          "type": "detail",
+          "operation": "GET /api/v2/ability/{id}/",
+          "sections": [
+            {
+              "label": "Général",
+              "fields": [
+                {
+                  "field": "$.name",
+                  "label": "Nom",
+                  "format": "text"
+                },
+                {
+                  "field": "$.id",
+                  "label": "Numéro",
+                  "format": "number"
+                },
+                {
+                  "field": "$.generation.name",
+                  "label": "Génération",
+                  "format": "text"
+                },
+                {
+                  "field": "$.is_main_series",
+                  "label": "Série principale",
+                  "format": "boolean"
+                }
+              ]
+            },
+            {
+              "label": "Effet",
+              "fields": [
+                {
+                  "field": "$.effect_entries[*].short_effect",
+                  "label": "Effet",
+                  "format": "text"
+                }
+              ]
+            },
+            {
+              "label": "Pokémon",
+              "fields": [
+                {
+                  "field": "$.pokemon[*].pokemon.name",
+                  "label": "Pokémon ayant ce talent",
+                  "format": "text"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "get-move",
+          "type": "list",
+          "operation": "GET /api/v2/move/",
+          "items": "$.results",
+          "total": "$.count",
+          "pagination": {
+            "style": "offset",
+            "limit": "limit",
+            "offset": "offset"
+          },
+          "columns": [
+            {
+              "field": "$.name",
+              "label": "Nom",
+              "format": "text"
+            },
+            {
+              "field": "$.url",
+              "label": "URL",
+              "format": "link"
+            }
+          ],
+          "rowLink": {
+            "page": "get-move-id",
+            "params": {
+              "id": "$.name"
+            }
+          }
+        },
+        {
+          "id": "get-move-id",
+          "type": "detail",
+          "operation": "GET /api/v2/move/{id}/",
+          "sections": [
+            {
+              "label": "Général",
+              "fields": [
+                {
+                  "field": "$.name",
+                  "label": "Nom",
+                  "format": "text"
+                },
+                {
+                  "field": "$.id",
+                  "label": "Numéro",
+                  "format": "number"
+                },
+                {
+                  "field": "$.type.name",
+                  "label": "Type",
+                  "format": "text"
+                },
+                {
+                  "field": "$.damage_class.name",
+                  "label": "Catégorie",
+                  "format": "text"
+                },
+                {
+                  "field": "$.power",
+                  "label": "Puissance",
+                  "format": "number"
+                },
+                {
+                  "field": "$.accuracy",
+                  "label": "Précision (%)",
+                  "format": "number"
+                },
+                {
+                  "field": "$.pp",
+                  "label": "PP",
+                  "format": "number"
+                },
+                {
+                  "field": "$.priority",
+                  "label": "Priorité",
+                  "format": "number"
+                }
+              ]
+            },
+            {
+              "label": "Effet",
+              "fields": [
+                {
+                  "field": "$.effect_entries[*].short_effect",
+                  "label": "Effet",
+                  "format": "text"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "get-berry",
+          "type": "list",
+          "operation": "GET /api/v2/berry/",
+          "items": "$.results",
+          "total": "$.count",
+          "pagination": {
+            "style": "offset",
+            "limit": "limit",
+            "offset": "offset"
+          },
+          "columns": [
+            {
+              "field": "$.name",
+              "label": "Nom",
+              "format": "text"
+            },
+            {
+              "field": "$.url",
+              "label": "URL",
+              "format": "link"
+            }
+          ],
+          "rowLink": {
+            "page": "get-berry-id",
+            "params": {
+              "id": "$.name"
+            }
+          }
+        },
+        {
+          "id": "get-berry-id",
+          "type": "detail",
+          "operation": "GET /api/v2/berry/{id}/",
+          "sections": [
+            {
+              "label": "Général",
+              "fields": [
+                {
+                  "field": "$.name",
+                  "label": "Nom",
+                  "format": "text"
+                },
+                {
+                  "field": "$.id",
+                  "label": "Numéro",
+                  "format": "number"
+                },
+                {
+                  "field": "$.firmness.name",
+                  "label": "Fermeté",
+                  "format": "text"
+                },
+                {
+                  "field": "$.flavors[*].flavor.name",
+                  "label": "Saveurs",
+                  "format": "text"
+                }
+              ]
+            },
+            {
+              "label": "Culture",
+              "fields": [
+                {
+                  "field": "$.growth_time",
+                  "label": "Temps de pousse (h)",
+                  "format": "number"
+                },
+                {
+                  "field": "$.max_harvest",
+                  "label": "Récolte maximale",
+                  "format": "number"
+                },
+                {
+                  "field": "$.size",
+                  "label": "Taille (mm)",
+                  "format": "number"
+                },
+                {
+                  "field": "$.smoothness",
+                  "label": "Douceur",
+                  "format": "number"
+                },
+                {
+                  "field": "$.soil_dryness",
+                  "label": "Assèchement du sol",
+                  "format": "number"
+                }
+              ]
+            },
+            {
+              "label": "Don naturel",
+              "fields": [
+                {
+                  "field": "$.natural_gift_type.name",
+                  "label": "Type",
+                  "format": "text"
+                },
+                {
+                  "field": "$.natural_gift_power",
+                  "label": "Puissance",
+                  "format": "number"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "get-item",
+          "type": "list",
+          "operation": "GET /api/v2/item/",
+          "items": "$.results",
+          "total": "$.count",
+          "pagination": {
+            "style": "offset",
+            "limit": "limit",
+            "offset": "offset"
+          },
+          "columns": [
+            {
+              "field": "$.name",
+              "label": "Nom",
+              "format": "text"
+            },
+            {
+              "field": "$.url",
+              "label": "URL",
+              "format": "link"
+            }
+          ],
+          "rowLink": {
+            "page": "get-item-id",
+            "params": {
+              "id": "$.name"
+            }
+          }
+        },
+        {
+          "id": "get-item-id",
+          "type": "detail",
+          "operation": "GET /api/v2/item/{id}/",
+          "sections": [
+            {
+              "label": "Général",
+              "fields": [
+                {
+                  "field": "$.sprites.default",
+                  "label": "Image",
+                  "format": "image"
+                },
+                {
+                  "field": "$.name",
+                  "label": "Nom",
+                  "format": "text"
+                },
+                {
+                  "field": "$.id",
+                  "label": "Numéro",
+                  "format": "number"
+                },
+                {
+                  "field": "$.category.name",
+                  "label": "Catégorie",
+                  "format": "text"
+                },
+                {
+                  "field": "$.attributes[*].name",
+                  "label": "Attributs",
+                  "format": "text"
+                }
+              ]
+            },
+            {
+              "label": "Effet",
+              "fields": [
+                {
+                  "field": "$.effect_entries[*].short_effect",
+                  "label": "Effet",
+                  "format": "text"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "get-generation",
+          "type": "list",
+          "operation": "GET /api/v2/generation/",
+          "items": "$.results",
+          "total": "$.count",
+          "pagination": {
+            "style": "offset",
+            "limit": "limit",
+            "offset": "offset"
+          },
+          "columns": [
+            {
+              "field": "$.name",
+              "label": "Nom",
+              "format": "text"
+            },
+            {
+              "field": "$.url",
+              "label": "URL",
+              "format": "link"
+            }
+          ],
+          "rowLink": {
+            "page": "get-generation-id",
+            "params": {
+              "id": "$.name"
+            }
+          }
+        },
+        {
+          "id": "get-generation-id",
+          "type": "detail",
+          "operation": "GET /api/v2/generation/{id}/",
+          "sections": [
+            {
+              "label": "Général",
+              "fields": [
+                {
+                  "field": "$.name",
+                  "label": "Nom",
+                  "format": "text"
+                },
+                {
+                  "field": "$.id",
+                  "label": "Numéro",
+                  "format": "number"
+                },
+                {
+                  "field": "$.main_region.name",
+                  "label": "Région principale",
+                  "format": "text"
+                }
+              ]
+            },
+            {
+              "label": "Contenu",
+              "fields": [
+                {
+                  "field": "$.version_groups[*].name",
+                  "label": "Jeux",
+                  "format": "text"
+                },
+                {
+                  "field": "$.types[*].name",
+                  "label": "Nouveaux types",
+                  "format": "text"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "galerie-sprites",
+    "instruction": "Ajoute une galerie : sprites de face et de dos, versions chromatiques et illustration officielle",
+    "page": "get-pokemon-id",
+    "config": {
+      "version": 1,
+      "name": "PokeAPI",
+      "api": {
+        "baseUrl": "https://pokeapi.co"
+      },
+      "auth": {
+        "type": "none"
+      },
+      "navigation": [
+        {
+          "page": "get-pokemon",
+          "label": "Pokémon"
+        },
+        {
+          "page": "get-type",
+          "label": "Types"
+        },
+        {
+          "page": "get-ability",
+          "label": "Talents"
+        },
+        {
+          "page": "get-move",
+          "label": "Capacités"
+        },
+        {
+          "page": "get-berry",
+          "label": "Baies"
+        },
+        {
+          "page": "get-item",
+          "label": "Objets"
+        },
+        {
+          "page": "get-generation",
+          "label": "Générations"
+        }
+      ],
+      "pages": [
+        {
+          "id": "get-pokemon",
+          "type": "list",
+          "operation": "GET /api/v2/pokemon/",
+          "items": "$.results",
+          "total": "$.count",
+          "pagination": {
+            "style": "offset",
+            "limit": "limit",
+            "offset": "offset"
+          },
+          "columns": [
+            {
+              "field": "$.name",
+              "label": "Nom",
+              "format": "text"
+            },
+            {
+              "field": "$.url",
+              "label": "URL",
+              "format": "link"
+            }
+          ],
+          "rowLink": {
+            "page": "get-pokemon-id",
+            "params": {
+              "id": "$.name"
+            }
+          }
+        },
+        {
+          "id": "get-pokemon-id",
+          "type": "detail",
+          "operation": "GET /api/v2/pokemon/{id}/",
+          "sections": [
+            {
+              "label": "Profil",
+              "fields": [
+                {
+                  "field": "$.sprites.front_default",
+                  "label": "Sprite",
+                  "format": "image"
+                },
+                {
+                  "field": "$.id",
+                  "label": "Numéro",
+                  "format": "number"
+                },
+                {
+                  "field": "$.name",
+                  "label": "Nom",
+                  "format": "text"
+                },
+                {
+                  "field": "$.height",
+                  "label": "Taille (dm)",
+                  "format": "number"
+                },
+                {
+                  "field": "$.weight",
+                  "label": "Poids (hg)",
+                  "format": "number"
+                },
+                {
+                  "field": "$.base_experience",
+                  "label": "Expérience de base",
+                  "format": "number"
+                }
+              ]
+            },
+            {
+              "label": "Types et talents",
+              "fields": [
+                {
+                  "field": "$.types[*].type.name",
+                  "label": "Types",
+                  "format": "text"
+                },
+                {
+                  "field": "$.abilities[*].ability.name",
+                  "label": "Talents",
+                  "format": "text"
+                }
+              ]
+            },
+            {
+              "label": "Galerie",
+              "fields": [
+                {
+                  "field": "$.sprites.other['official-artwork'].front_default",
+                  "label": "Illustration officielle",
+                  "format": "image"
+                },
+                {
+                  "field": "$.sprites.front_default",
+                  "label": "De face",
+                  "format": "image"
+                },
+                {
+                  "field": "$.sprites.back_default",
+                  "label": "De dos",
+                  "format": "image"
+                },
+                {
+                  "field": "$.sprites.front_shiny",
+                  "label": "Chromatique, de face",
+                  "format": "image"
+                },
+                {
+                  "field": "$.sprites.back_shiny",
+                  "label": "Chromatique, de dos",
+                  "format": "image"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "get-type",
+          "type": "list",
+          "operation": "GET /api/v2/type/",
+          "items": "$.results",
+          "total": "$.count",
+          "pagination": {
+            "style": "offset",
+            "limit": "limit",
+            "offset": "offset"
+          },
+          "columns": [
+            {
+              "field": "$.name",
+              "label": "Nom",
+              "format": "text"
+            },
+            {
+              "field": "$.url",
+              "label": "URL",
+              "format": "link"
+            }
+          ],
+          "rowLink": {
+            "page": "get-type-id",
+            "params": {
+              "id": "$.name"
+            }
+          }
+        },
+        {
+          "id": "get-type-id",
+          "type": "detail",
+          "operation": "GET /api/v2/type/{id}/",
+          "sections": [
+            {
+              "label": "Général",
+              "fields": [
+                {
+                  "field": "$.name",
+                  "label": "Nom",
+                  "format": "text"
+                },
+                {
+                  "field": "$.id",
+                  "label": "Numéro",
+                  "format": "number"
+                },
+                {
+                  "field": "$.generation.name",
+                  "label": "Génération",
+                  "format": "text"
+                },
+                {
+                  "field": "$.move_damage_class.name",
+                  "label": "Classe de dégâts",
+                  "format": "text"
+                }
+              ]
+            },
+            {
+              "label": "Efficacité",
+              "fields": [
+                {
+                  "field": "$.damage_relations.double_damage_to[*].name",
+                  "label": "Très efficace contre",
+                  "format": "text"
+                },
+                {
+                  "field": "$.damage_relations.half_damage_to[*].name",
+                  "label": "Peu efficace contre",
+                  "format": "text"
+                },
+                {
+                  "field": "$.damage_relations.no_damage_to[*].name",
+                  "label": "Sans effet sur",
+                  "format": "text"
+                },
+                {
+                  "field": "$.damage_relations.double_damage_from[*].name",
+                  "label": "Vulnérable à",
+                  "format": "text"
+                },
+                {
+                  "field": "$.damage_relations.half_damage_from[*].name",
+                  "label": "Résiste à",
+                  "format": "text"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "get-ability",
+          "type": "list",
+          "operation": "GET /api/v2/ability/",
+          "items": "$.results",
+          "total": "$.count",
+          "pagination": {
+            "style": "offset",
+            "limit": "limit",
+            "offset": "offset"
+          },
+          "columns": [
+            {
+              "field": "$.name",
+              "label": "Nom",
+              "format": "text"
+            },
+            {
+              "field": "$.url",
+              "label": "URL",
+              "format": "link"
+            }
+          ],
+          "rowLink": {
+            "page": "get-ability-id",
+            "params": {
+              "id": "$.name"
+            }
+          }
+        },
+        {
+          "id": "get-ability-id",
+          "type": "detail",
+          "operation": "GET /api/v2/ability/{id}/",
+          "sections": [
+            {
+              "label": "Général",
+              "fields": [
+                {
+                  "field": "$.name",
+                  "label": "Nom",
+                  "format": "text"
+                },
+                {
+                  "field": "$.id",
+                  "label": "Numéro",
+                  "format": "number"
+                },
+                {
+                  "field": "$.generation.name",
+                  "label": "Génération",
+                  "format": "text"
+                },
+                {
+                  "field": "$.is_main_series",
+                  "label": "Série principale",
+                  "format": "boolean"
+                }
+              ]
+            },
+            {
+              "label": "Effet",
+              "fields": [
+                {
+                  "field": "$.effect_entries[*].short_effect",
+                  "label": "Effet",
+                  "format": "text"
+                }
+              ]
+            },
+            {
+              "label": "Pokémon",
+              "fields": [
+                {
+                  "field": "$.pokemon[*].pokemon.name",
+                  "label": "Pokémon ayant ce talent",
+                  "format": "text"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "get-move",
+          "type": "list",
+          "operation": "GET /api/v2/move/",
+          "items": "$.results",
+          "total": "$.count",
+          "pagination": {
+            "style": "offset",
+            "limit": "limit",
+            "offset": "offset"
+          },
+          "columns": [
+            {
+              "field": "$.name",
+              "label": "Nom",
+              "format": "text"
+            },
+            {
+              "field": "$.url",
+              "label": "URL",
+              "format": "link"
+            }
+          ],
+          "rowLink": {
+            "page": "get-move-id",
+            "params": {
+              "id": "$.name"
+            }
+          }
+        },
+        {
+          "id": "get-move-id",
+          "type": "detail",
+          "operation": "GET /api/v2/move/{id}/",
+          "sections": [
+            {
+              "label": "Général",
+              "fields": [
+                {
+                  "field": "$.name",
+                  "label": "Nom",
+                  "format": "text"
+                },
+                {
+                  "field": "$.id",
+                  "label": "Numéro",
+                  "format": "number"
+                },
+                {
+                  "field": "$.type.name",
+                  "label": "Type",
+                  "format": "text"
+                },
+                {
+                  "field": "$.damage_class.name",
+                  "label": "Catégorie",
+                  "format": "text"
+                },
+                {
+                  "field": "$.power",
+                  "label": "Puissance",
+                  "format": "number"
+                },
+                {
+                  "field": "$.accuracy",
+                  "label": "Précision (%)",
+                  "format": "number"
+                },
+                {
+                  "field": "$.pp",
+                  "label": "PP",
+                  "format": "number"
+                },
+                {
+                  "field": "$.priority",
+                  "label": "Priorité",
+                  "format": "number"
+                }
+              ]
+            },
+            {
+              "label": "Effet",
+              "fields": [
+                {
+                  "field": "$.effect_entries[*].short_effect",
+                  "label": "Effet",
+                  "format": "text"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "get-berry",
+          "type": "list",
+          "operation": "GET /api/v2/berry/",
+          "items": "$.results",
+          "total": "$.count",
+          "pagination": {
+            "style": "offset",
+            "limit": "limit",
+            "offset": "offset"
+          },
+          "columns": [
+            {
+              "field": "$.name",
+              "label": "Nom",
+              "format": "text"
+            },
+            {
+              "field": "$.url",
+              "label": "URL",
+              "format": "link"
+            }
+          ],
+          "rowLink": {
+            "page": "get-berry-id",
+            "params": {
+              "id": "$.name"
+            }
+          }
+        },
+        {
+          "id": "get-berry-id",
+          "type": "detail",
+          "operation": "GET /api/v2/berry/{id}/",
+          "sections": [
+            {
+              "label": "Général",
+              "fields": [
+                {
+                  "field": "$.name",
+                  "label": "Nom",
+                  "format": "text"
+                },
+                {
+                  "field": "$.id",
+                  "label": "Numéro",
+                  "format": "number"
+                },
+                {
+                  "field": "$.firmness.name",
+                  "label": "Fermeté",
+                  "format": "text"
+                },
+                {
+                  "field": "$.flavors[*].flavor.name",
+                  "label": "Saveurs",
+                  "format": "text"
+                }
+              ]
+            },
+            {
+              "label": "Culture",
+              "fields": [
+                {
+                  "field": "$.growth_time",
+                  "label": "Temps de pousse (h)",
+                  "format": "number"
+                },
+                {
+                  "field": "$.max_harvest",
+                  "label": "Récolte maximale",
+                  "format": "number"
+                },
+                {
+                  "field": "$.size",
+                  "label": "Taille (mm)",
+                  "format": "number"
+                },
+                {
+                  "field": "$.smoothness",
+                  "label": "Douceur",
+                  "format": "number"
+                },
+                {
+                  "field": "$.soil_dryness",
+                  "label": "Assèchement du sol",
+                  "format": "number"
+                }
+              ]
+            },
+            {
+              "label": "Don naturel",
+              "fields": [
+                {
+                  "field": "$.natural_gift_type.name",
+                  "label": "Type",
+                  "format": "text"
+                },
+                {
+                  "field": "$.natural_gift_power",
+                  "label": "Puissance",
+                  "format": "number"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "get-item",
+          "type": "list",
+          "operation": "GET /api/v2/item/",
+          "items": "$.results",
+          "total": "$.count",
+          "pagination": {
+            "style": "offset",
+            "limit": "limit",
+            "offset": "offset"
+          },
+          "columns": [
+            {
+              "field": "$.name",
+              "label": "Nom",
+              "format": "text"
+            },
+            {
+              "field": "$.url",
+              "label": "URL",
+              "format": "link"
+            }
+          ],
+          "rowLink": {
+            "page": "get-item-id",
+            "params": {
+              "id": "$.name"
+            }
+          }
+        },
+        {
+          "id": "get-item-id",
+          "type": "detail",
+          "operation": "GET /api/v2/item/{id}/",
+          "sections": [
+            {
+              "label": "Général",
+              "fields": [
+                {
+                  "field": "$.sprites.default",
+                  "label": "Image",
+                  "format": "image"
+                },
+                {
+                  "field": "$.name",
+                  "label": "Nom",
+                  "format": "text"
+                },
+                {
+                  "field": "$.id",
+                  "label": "Numéro",
+                  "format": "number"
+                },
+                {
+                  "field": "$.category.name",
+                  "label": "Catégorie",
+                  "format": "text"
+                },
+                {
+                  "field": "$.attributes[*].name",
+                  "label": "Attributs",
+                  "format": "text"
+                }
+              ]
+            },
+            {
+              "label": "Effet",
+              "fields": [
+                {
+                  "field": "$.effect_entries[*].short_effect",
+                  "label": "Effet",
+                  "format": "text"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "get-generation",
+          "type": "list",
+          "operation": "GET /api/v2/generation/",
+          "items": "$.results",
+          "total": "$.count",
+          "pagination": {
+            "style": "offset",
+            "limit": "limit",
+            "offset": "offset"
+          },
+          "columns": [
+            {
+              "field": "$.name",
+              "label": "Nom",
+              "format": "text"
+            },
+            {
+              "field": "$.url",
+              "label": "URL",
+              "format": "link"
+            }
+          ],
+          "rowLink": {
+            "page": "get-generation-id",
+            "params": {
+              "id": "$.name"
+            }
+          }
+        },
+        {
+          "id": "get-generation-id",
+          "type": "detail",
+          "operation": "GET /api/v2/generation/{id}/",
+          "sections": [
+            {
+              "label": "Général",
+              "fields": [
+                {
+                  "field": "$.name",
+                  "label": "Nom",
+                  "format": "text"
+                },
+                {
+                  "field": "$.id",
+                  "label": "Numéro",
+                  "format": "number"
+                },
+                {
+                  "field": "$.main_region.name",
+                  "label": "Région principale",
+                  "format": "text"
+                }
+              ]
+            },
+            {
+              "label": "Contenu",
+              "fields": [
+                {
+                  "field": "$.version_groups[*].name",
+                  "label": "Jeux",
+                  "format": "text"
+                },
+                {
+                  "field": "$.types[*].name",
+                  "label": "Nouveaux types",
+                  "format": "text"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "statistiques",
+    "instruction": "Montre les statistiques de base : PV, Attaque, Défense, Attaque spéciale, Défense spéciale et Vitesse",
+    "page": "get-pokemon-id",
+    "config": {
+      "version": 1,
+      "name": "PokeAPI",
+      "api": {
+        "baseUrl": "https://pokeapi.co"
+      },
+      "auth": {
+        "type": "none"
+      },
+      "navigation": [
+        {
+          "page": "get-pokemon",
+          "label": "Pokémon"
+        },
+        {
+          "page": "get-type",
+          "label": "Types"
+        },
+        {
+          "page": "get-ability",
+          "label": "Talents"
+        },
+        {
+          "page": "get-move",
+          "label": "Capacités"
+        },
+        {
+          "page": "get-berry",
+          "label": "Baies"
+        },
+        {
+          "page": "get-item",
+          "label": "Objets"
+        },
+        {
+          "page": "get-generation",
+          "label": "Générations"
+        }
+      ],
+      "pages": [
+        {
+          "id": "get-pokemon",
+          "type": "list",
+          "operation": "GET /api/v2/pokemon/",
+          "items": "$.results",
+          "total": "$.count",
+          "pagination": {
+            "style": "offset",
+            "limit": "limit",
+            "offset": "offset"
+          },
+          "columns": [
+            {
+              "field": "$.name",
+              "label": "Nom",
+              "format": "text"
+            },
+            {
+              "field": "$.url",
+              "label": "URL",
+              "format": "link"
+            }
+          ],
+          "rowLink": {
+            "page": "get-pokemon-id",
+            "params": {
+              "id": "$.name"
+            }
+          }
+        },
+        {
+          "id": "get-pokemon-id",
+          "type": "detail",
+          "operation": "GET /api/v2/pokemon/{id}/",
+          "sections": [
+            {
+              "label": "Profil",
+              "fields": [
+                {
+                  "field": "$.sprites.front_default",
+                  "label": "Sprite",
+                  "format": "image"
+                },
+                {
+                  "field": "$.id",
+                  "label": "Numéro",
+                  "format": "number"
+                },
+                {
+                  "field": "$.name",
+                  "label": "Nom",
+                  "format": "text"
+                },
+                {
+                  "field": "$.height",
+                  "label": "Taille (dm)",
+                  "format": "number"
+                },
+                {
+                  "field": "$.weight",
+                  "label": "Poids (hg)",
+                  "format": "number"
+                },
+                {
+                  "field": "$.base_experience",
+                  "label": "Expérience de base",
+                  "format": "number"
+                }
+              ]
+            },
+            {
+              "label": "Statistiques de base",
+              "fields": [
+                {
+                  "field": "$.stats[0].base_stat",
+                  "label": "PV",
+                  "format": "number"
+                },
+                {
+                  "field": "$.stats[1].base_stat",
+                  "label": "Attaque",
+                  "format": "number"
+                },
+                {
+                  "field": "$.stats[2].base_stat",
+                  "label": "Défense",
+                  "format": "number"
+                },
+                {
+                  "field": "$.stats[3].base_stat",
+                  "label": "Attaque spéciale",
+                  "format": "number"
+                },
+                {
+                  "field": "$.stats[4].base_stat",
+                  "label": "Défense spéciale",
+                  "format": "number"
+                },
+                {
+                  "field": "$.stats[5].base_stat",
+                  "label": "Vitesse",
+                  "format": "number"
+                }
+              ]
+            },
+            {
+              "label": "Types et talents",
+              "fields": [
+                {
+                  "field": "$.types[*].type.name",
+                  "label": "Types",
+                  "format": "text"
+                },
+                {
+                  "field": "$.abilities[*].ability.name",
+                  "label": "Talents",
+                  "format": "text"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "get-type",
+          "type": "list",
+          "operation": "GET /api/v2/type/",
+          "items": "$.results",
+          "total": "$.count",
+          "pagination": {
+            "style": "offset",
+            "limit": "limit",
+            "offset": "offset"
+          },
+          "columns": [
+            {
+              "field": "$.name",
+              "label": "Nom",
+              "format": "text"
+            },
+            {
+              "field": "$.url",
+              "label": "URL",
+              "format": "link"
+            }
+          ],
+          "rowLink": {
+            "page": "get-type-id",
+            "params": {
+              "id": "$.name"
+            }
+          }
+        },
+        {
+          "id": "get-type-id",
+          "type": "detail",
+          "operation": "GET /api/v2/type/{id}/",
+          "sections": [
+            {
+              "label": "Général",
+              "fields": [
+                {
+                  "field": "$.name",
+                  "label": "Nom",
+                  "format": "text"
+                },
+                {
+                  "field": "$.id",
+                  "label": "Numéro",
+                  "format": "number"
+                },
+                {
+                  "field": "$.generation.name",
+                  "label": "Génération",
+                  "format": "text"
+                },
+                {
+                  "field": "$.move_damage_class.name",
+                  "label": "Classe de dégâts",
+                  "format": "text"
+                }
+              ]
+            },
+            {
+              "label": "Efficacité",
+              "fields": [
+                {
+                  "field": "$.damage_relations.double_damage_to[*].name",
+                  "label": "Très efficace contre",
+                  "format": "text"
+                },
+                {
+                  "field": "$.damage_relations.half_damage_to[*].name",
+                  "label": "Peu efficace contre",
+                  "format": "text"
+                },
+                {
+                  "field": "$.damage_relations.no_damage_to[*].name",
+                  "label": "Sans effet sur",
+                  "format": "text"
+                },
+                {
+                  "field": "$.damage_relations.double_damage_from[*].name",
+                  "label": "Vulnérable à",
+                  "format": "text"
+                },
+                {
+                  "field": "$.damage_relations.half_damage_from[*].name",
+                  "label": "Résiste à",
+                  "format": "text"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "get-ability",
+          "type": "list",
+          "operation": "GET /api/v2/ability/",
+          "items": "$.results",
+          "total": "$.count",
+          "pagination": {
+            "style": "offset",
+            "limit": "limit",
+            "offset": "offset"
+          },
+          "columns": [
+            {
+              "field": "$.name",
+              "label": "Nom",
+              "format": "text"
+            },
+            {
+              "field": "$.url",
+              "label": "URL",
+              "format": "link"
+            }
+          ],
+          "rowLink": {
+            "page": "get-ability-id",
+            "params": {
+              "id": "$.name"
+            }
+          }
+        },
+        {
+          "id": "get-ability-id",
+          "type": "detail",
+          "operation": "GET /api/v2/ability/{id}/",
+          "sections": [
+            {
+              "label": "Général",
+              "fields": [
+                {
+                  "field": "$.name",
+                  "label": "Nom",
+                  "format": "text"
+                },
+                {
+                  "field": "$.id",
+                  "label": "Numéro",
+                  "format": "number"
+                },
+                {
+                  "field": "$.generation.name",
+                  "label": "Génération",
+                  "format": "text"
+                },
+                {
+                  "field": "$.is_main_series",
+                  "label": "Série principale",
+                  "format": "boolean"
+                }
+              ]
+            },
+            {
+              "label": "Effet",
+              "fields": [
+                {
+                  "field": "$.effect_entries[*].short_effect",
+                  "label": "Effet",
+                  "format": "text"
+                }
+              ]
+            },
+            {
+              "label": "Pokémon",
+              "fields": [
+                {
+                  "field": "$.pokemon[*].pokemon.name",
+                  "label": "Pokémon ayant ce talent",
+                  "format": "text"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "get-move",
+          "type": "list",
+          "operation": "GET /api/v2/move/",
+          "items": "$.results",
+          "total": "$.count",
+          "pagination": {
+            "style": "offset",
+            "limit": "limit",
+            "offset": "offset"
+          },
+          "columns": [
+            {
+              "field": "$.name",
+              "label": "Nom",
+              "format": "text"
+            },
+            {
+              "field": "$.url",
+              "label": "URL",
+              "format": "link"
+            }
+          ],
+          "rowLink": {
+            "page": "get-move-id",
+            "params": {
+              "id": "$.name"
+            }
+          }
+        },
+        {
+          "id": "get-move-id",
+          "type": "detail",
+          "operation": "GET /api/v2/move/{id}/",
+          "sections": [
+            {
+              "label": "Général",
+              "fields": [
+                {
+                  "field": "$.name",
+                  "label": "Nom",
+                  "format": "text"
+                },
+                {
+                  "field": "$.id",
+                  "label": "Numéro",
+                  "format": "number"
+                },
+                {
+                  "field": "$.type.name",
+                  "label": "Type",
+                  "format": "text"
+                },
+                {
+                  "field": "$.damage_class.name",
+                  "label": "Catégorie",
+                  "format": "text"
+                },
+                {
+                  "field": "$.power",
+                  "label": "Puissance",
+                  "format": "number"
+                },
+                {
+                  "field": "$.accuracy",
+                  "label": "Précision (%)",
+                  "format": "number"
+                },
+                {
+                  "field": "$.pp",
+                  "label": "PP",
+                  "format": "number"
+                },
+                {
+                  "field": "$.priority",
+                  "label": "Priorité",
+                  "format": "number"
+                }
+              ]
+            },
+            {
+              "label": "Effet",
+              "fields": [
+                {
+                  "field": "$.effect_entries[*].short_effect",
+                  "label": "Effet",
+                  "format": "text"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "get-berry",
+          "type": "list",
+          "operation": "GET /api/v2/berry/",
+          "items": "$.results",
+          "total": "$.count",
+          "pagination": {
+            "style": "offset",
+            "limit": "limit",
+            "offset": "offset"
+          },
+          "columns": [
+            {
+              "field": "$.name",
+              "label": "Nom",
+              "format": "text"
+            },
+            {
+              "field": "$.url",
+              "label": "URL",
+              "format": "link"
+            }
+          ],
+          "rowLink": {
+            "page": "get-berry-id",
+            "params": {
+              "id": "$.name"
+            }
+          }
+        },
+        {
+          "id": "get-berry-id",
+          "type": "detail",
+          "operation": "GET /api/v2/berry/{id}/",
+          "sections": [
+            {
+              "label": "Général",
+              "fields": [
+                {
+                  "field": "$.name",
+                  "label": "Nom",
+                  "format": "text"
+                },
+                {
+                  "field": "$.id",
+                  "label": "Numéro",
+                  "format": "number"
+                },
+                {
+                  "field": "$.firmness.name",
+                  "label": "Fermeté",
+                  "format": "text"
+                },
+                {
+                  "field": "$.flavors[*].flavor.name",
+                  "label": "Saveurs",
+                  "format": "text"
+                }
+              ]
+            },
+            {
+              "label": "Culture",
+              "fields": [
+                {
+                  "field": "$.growth_time",
+                  "label": "Temps de pousse (h)",
+                  "format": "number"
+                },
+                {
+                  "field": "$.max_harvest",
+                  "label": "Récolte maximale",
+                  "format": "number"
+                },
+                {
+                  "field": "$.size",
+                  "label": "Taille (mm)",
+                  "format": "number"
+                },
+                {
+                  "field": "$.smoothness",
+                  "label": "Douceur",
+                  "format": "number"
+                },
+                {
+                  "field": "$.soil_dryness",
+                  "label": "Assèchement du sol",
+                  "format": "number"
+                }
+              ]
+            },
+            {
+              "label": "Don naturel",
+              "fields": [
+                {
+                  "field": "$.natural_gift_type.name",
+                  "label": "Type",
+                  "format": "text"
+                },
+                {
+                  "field": "$.natural_gift_power",
+                  "label": "Puissance",
+                  "format": "number"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "get-item",
+          "type": "list",
+          "operation": "GET /api/v2/item/",
+          "items": "$.results",
+          "total": "$.count",
+          "pagination": {
+            "style": "offset",
+            "limit": "limit",
+            "offset": "offset"
+          },
+          "columns": [
+            {
+              "field": "$.name",
+              "label": "Nom",
+              "format": "text"
+            },
+            {
+              "field": "$.url",
+              "label": "URL",
+              "format": "link"
+            }
+          ],
+          "rowLink": {
+            "page": "get-item-id",
+            "params": {
+              "id": "$.name"
+            }
+          }
+        },
+        {
+          "id": "get-item-id",
+          "type": "detail",
+          "operation": "GET /api/v2/item/{id}/",
+          "sections": [
+            {
+              "label": "Général",
+              "fields": [
+                {
+                  "field": "$.sprites.default",
+                  "label": "Image",
+                  "format": "image"
+                },
+                {
+                  "field": "$.name",
+                  "label": "Nom",
+                  "format": "text"
+                },
+                {
+                  "field": "$.id",
+                  "label": "Numéro",
+                  "format": "number"
+                },
+                {
+                  "field": "$.category.name",
+                  "label": "Catégorie",
+                  "format": "text"
+                },
+                {
+                  "field": "$.attributes[*].name",
+                  "label": "Attributs",
+                  "format": "text"
+                }
+              ]
+            },
+            {
+              "label": "Effet",
+              "fields": [
+                {
+                  "field": "$.effect_entries[*].short_effect",
+                  "label": "Effet",
+                  "format": "text"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "get-generation",
+          "type": "list",
+          "operation": "GET /api/v2/generation/",
+          "items": "$.results",
+          "total": "$.count",
+          "pagination": {
+            "style": "offset",
+            "limit": "limit",
+            "offset": "offset"
+          },
+          "columns": [
+            {
+              "field": "$.name",
+              "label": "Nom",
+              "format": "text"
+            },
+            {
+              "field": "$.url",
+              "label": "URL",
+              "format": "link"
+            }
+          ],
+          "rowLink": {
+            "page": "get-generation-id",
+            "params": {
+              "id": "$.name"
+            }
+          }
+        },
+        {
+          "id": "get-generation-id",
+          "type": "detail",
+          "operation": "GET /api/v2/generation/{id}/",
+          "sections": [
+            {
+              "label": "Général",
+              "fields": [
+                {
+                  "field": "$.name",
+                  "label": "Nom",
+                  "format": "text"
+                },
+                {
+                  "field": "$.id",
+                  "label": "Numéro",
+                  "format": "number"
+                },
+                {
+                  "field": "$.main_region.name",
+                  "label": "Région principale",
+                  "format": "text"
+                }
+              ]
+            },
+            {
+              "label": "Contenu",
+              "fields": [
+                {
+                  "field": "$.version_groups[*].name",
+                  "label": "Jeux",
+                  "format": "text"
+                },
+                {
+                  "field": "$.types[*].name",
+                  "label": "Nouveaux types",
+                  "format": "text"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "listes-epurees",
+    "instruction": "Retire la colonne URL de toutes les listes, le nom suffit",
+    "page": "get-pokemon",
+    "config": {
+      "version": 1,
+      "name": "PokeAPI",
+      "api": {
+        "baseUrl": "https://pokeapi.co"
+      },
+      "auth": {
+        "type": "none"
+      },
+      "navigation": [
+        {
+          "page": "get-pokemon",
+          "label": "Pokémon"
+        },
+        {
+          "page": "get-type",
+          "label": "Types"
+        },
+        {
+          "page": "get-ability",
+          "label": "Talents"
+        },
+        {
+          "page": "get-move",
+          "label": "Capacités"
+        },
+        {
+          "page": "get-berry",
+          "label": "Baies"
+        },
+        {
+          "page": "get-item",
+          "label": "Objets"
+        },
+        {
+          "page": "get-generation",
+          "label": "Générations"
+        }
+      ],
+      "pages": [
+        {
+          "id": "get-pokemon",
+          "type": "list",
+          "operation": "GET /api/v2/pokemon/",
+          "items": "$.results",
+          "total": "$.count",
+          "pagination": {
+            "style": "offset",
+            "limit": "limit",
+            "offset": "offset"
+          },
+          "columns": [
+            {
+              "field": "$.name",
+              "label": "Nom",
+              "format": "text"
+            }
+          ],
+          "rowLink": {
+            "page": "get-pokemon-id",
+            "params": {
+              "id": "$.name"
+            }
+          }
+        },
+        {
+          "id": "get-pokemon-id",
+          "type": "detail",
+          "operation": "GET /api/v2/pokemon/{id}/",
+          "sections": [
+            {
+              "label": "Profil",
+              "fields": [
+                {
+                  "field": "$.sprites.front_default",
+                  "label": "Sprite",
+                  "format": "image"
+                },
+                {
+                  "field": "$.id",
+                  "label": "Numéro",
+                  "format": "number"
+                },
+                {
+                  "field": "$.name",
+                  "label": "Nom",
+                  "format": "text"
+                },
+                {
+                  "field": "$.height",
+                  "label": "Taille (dm)",
+                  "format": "number"
+                },
+                {
+                  "field": "$.weight",
+                  "label": "Poids (hg)",
+                  "format": "number"
+                },
+                {
+                  "field": "$.base_experience",
+                  "label": "Expérience de base",
+                  "format": "number"
+                }
+              ]
+            },
+            {
+              "label": "Types et talents",
+              "fields": [
+                {
+                  "field": "$.types[*].type.name",
+                  "label": "Types",
+                  "format": "text"
+                },
+                {
+                  "field": "$.abilities[*].ability.name",
+                  "label": "Talents",
+                  "format": "text"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "get-type",
+          "type": "list",
+          "operation": "GET /api/v2/type/",
+          "items": "$.results",
+          "total": "$.count",
+          "pagination": {
+            "style": "offset",
+            "limit": "limit",
+            "offset": "offset"
+          },
+          "columns": [
+            {
+              "field": "$.name",
+              "label": "Nom",
+              "format": "text"
+            }
+          ],
+          "rowLink": {
+            "page": "get-type-id",
+            "params": {
+              "id": "$.name"
+            }
+          }
+        },
+        {
+          "id": "get-type-id",
+          "type": "detail",
+          "operation": "GET /api/v2/type/{id}/",
+          "sections": [
+            {
+              "label": "Général",
+              "fields": [
+                {
+                  "field": "$.name",
+                  "label": "Nom",
+                  "format": "text"
+                },
+                {
+                  "field": "$.id",
+                  "label": "Numéro",
+                  "format": "number"
+                },
+                {
+                  "field": "$.generation.name",
+                  "label": "Génération",
+                  "format": "text"
+                },
+                {
+                  "field": "$.move_damage_class.name",
+                  "label": "Classe de dégâts",
+                  "format": "text"
+                }
+              ]
+            },
+            {
+              "label": "Efficacité",
+              "fields": [
+                {
+                  "field": "$.damage_relations.double_damage_to[*].name",
+                  "label": "Très efficace contre",
+                  "format": "text"
+                },
+                {
+                  "field": "$.damage_relations.half_damage_to[*].name",
+                  "label": "Peu efficace contre",
+                  "format": "text"
+                },
+                {
+                  "field": "$.damage_relations.no_damage_to[*].name",
+                  "label": "Sans effet sur",
+                  "format": "text"
+                },
+                {
+                  "field": "$.damage_relations.double_damage_from[*].name",
+                  "label": "Vulnérable à",
+                  "format": "text"
+                },
+                {
+                  "field": "$.damage_relations.half_damage_from[*].name",
+                  "label": "Résiste à",
+                  "format": "text"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "get-ability",
+          "type": "list",
+          "operation": "GET /api/v2/ability/",
+          "items": "$.results",
+          "total": "$.count",
+          "pagination": {
+            "style": "offset",
+            "limit": "limit",
+            "offset": "offset"
+          },
+          "columns": [
+            {
+              "field": "$.name",
+              "label": "Nom",
+              "format": "text"
+            }
+          ],
+          "rowLink": {
+            "page": "get-ability-id",
+            "params": {
+              "id": "$.name"
+            }
+          }
+        },
+        {
+          "id": "get-ability-id",
+          "type": "detail",
+          "operation": "GET /api/v2/ability/{id}/",
+          "sections": [
+            {
+              "label": "Général",
+              "fields": [
+                {
+                  "field": "$.name",
+                  "label": "Nom",
+                  "format": "text"
+                },
+                {
+                  "field": "$.id",
+                  "label": "Numéro",
+                  "format": "number"
+                },
+                {
+                  "field": "$.generation.name",
+                  "label": "Génération",
+                  "format": "text"
+                },
+                {
+                  "field": "$.is_main_series",
+                  "label": "Série principale",
+                  "format": "boolean"
+                }
+              ]
+            },
+            {
+              "label": "Effet",
+              "fields": [
+                {
+                  "field": "$.effect_entries[*].short_effect",
+                  "label": "Effet",
+                  "format": "text"
+                }
+              ]
+            },
+            {
+              "label": "Pokémon",
+              "fields": [
+                {
+                  "field": "$.pokemon[*].pokemon.name",
+                  "label": "Pokémon ayant ce talent",
+                  "format": "text"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "get-move",
+          "type": "list",
+          "operation": "GET /api/v2/move/",
+          "items": "$.results",
+          "total": "$.count",
+          "pagination": {
+            "style": "offset",
+            "limit": "limit",
+            "offset": "offset"
+          },
+          "columns": [
+            {
+              "field": "$.name",
+              "label": "Nom",
+              "format": "text"
+            }
+          ],
+          "rowLink": {
+            "page": "get-move-id",
+            "params": {
+              "id": "$.name"
+            }
+          }
+        },
+        {
+          "id": "get-move-id",
+          "type": "detail",
+          "operation": "GET /api/v2/move/{id}/",
+          "sections": [
+            {
+              "label": "Général",
+              "fields": [
+                {
+                  "field": "$.name",
+                  "label": "Nom",
+                  "format": "text"
+                },
+                {
+                  "field": "$.id",
+                  "label": "Numéro",
+                  "format": "number"
+                },
+                {
+                  "field": "$.type.name",
+                  "label": "Type",
+                  "format": "text"
+                },
+                {
+                  "field": "$.damage_class.name",
+                  "label": "Catégorie",
+                  "format": "text"
+                },
+                {
+                  "field": "$.power",
+                  "label": "Puissance",
+                  "format": "number"
+                },
+                {
+                  "field": "$.accuracy",
+                  "label": "Précision (%)",
+                  "format": "number"
+                },
+                {
+                  "field": "$.pp",
+                  "label": "PP",
+                  "format": "number"
+                },
+                {
+                  "field": "$.priority",
+                  "label": "Priorité",
+                  "format": "number"
+                }
+              ]
+            },
+            {
+              "label": "Effet",
+              "fields": [
+                {
+                  "field": "$.effect_entries[*].short_effect",
+                  "label": "Effet",
+                  "format": "text"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "get-berry",
+          "type": "list",
+          "operation": "GET /api/v2/berry/",
+          "items": "$.results",
+          "total": "$.count",
+          "pagination": {
+            "style": "offset",
+            "limit": "limit",
+            "offset": "offset"
+          },
+          "columns": [
+            {
+              "field": "$.name",
+              "label": "Nom",
+              "format": "text"
+            }
+          ],
+          "rowLink": {
+            "page": "get-berry-id",
+            "params": {
+              "id": "$.name"
+            }
+          }
+        },
+        {
+          "id": "get-berry-id",
+          "type": "detail",
+          "operation": "GET /api/v2/berry/{id}/",
+          "sections": [
+            {
+              "label": "Général",
+              "fields": [
+                {
+                  "field": "$.name",
+                  "label": "Nom",
+                  "format": "text"
+                },
+                {
+                  "field": "$.id",
+                  "label": "Numéro",
+                  "format": "number"
+                },
+                {
+                  "field": "$.firmness.name",
+                  "label": "Fermeté",
+                  "format": "text"
+                },
+                {
+                  "field": "$.flavors[*].flavor.name",
+                  "label": "Saveurs",
+                  "format": "text"
+                }
+              ]
+            },
+            {
+              "label": "Culture",
+              "fields": [
+                {
+                  "field": "$.growth_time",
+                  "label": "Temps de pousse (h)",
+                  "format": "number"
+                },
+                {
+                  "field": "$.max_harvest",
+                  "label": "Récolte maximale",
+                  "format": "number"
+                },
+                {
+                  "field": "$.size",
+                  "label": "Taille (mm)",
+                  "format": "number"
+                },
+                {
+                  "field": "$.smoothness",
+                  "label": "Douceur",
+                  "format": "number"
+                },
+                {
+                  "field": "$.soil_dryness",
+                  "label": "Assèchement du sol",
+                  "format": "number"
+                }
+              ]
+            },
+            {
+              "label": "Don naturel",
+              "fields": [
+                {
+                  "field": "$.natural_gift_type.name",
+                  "label": "Type",
+                  "format": "text"
+                },
+                {
+                  "field": "$.natural_gift_power",
+                  "label": "Puissance",
+                  "format": "number"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "get-item",
+          "type": "list",
+          "operation": "GET /api/v2/item/",
+          "items": "$.results",
+          "total": "$.count",
+          "pagination": {
+            "style": "offset",
+            "limit": "limit",
+            "offset": "offset"
+          },
+          "columns": [
+            {
+              "field": "$.name",
+              "label": "Nom",
+              "format": "text"
+            }
+          ],
+          "rowLink": {
+            "page": "get-item-id",
+            "params": {
+              "id": "$.name"
+            }
+          }
+        },
+        {
+          "id": "get-item-id",
+          "type": "detail",
+          "operation": "GET /api/v2/item/{id}/",
+          "sections": [
+            {
+              "label": "Général",
+              "fields": [
+                {
+                  "field": "$.sprites.default",
+                  "label": "Image",
+                  "format": "image"
+                },
+                {
+                  "field": "$.name",
+                  "label": "Nom",
+                  "format": "text"
+                },
+                {
+                  "field": "$.id",
+                  "label": "Numéro",
+                  "format": "number"
+                },
+                {
+                  "field": "$.category.name",
+                  "label": "Catégorie",
+                  "format": "text"
+                },
+                {
+                  "field": "$.attributes[*].name",
+                  "label": "Attributs",
+                  "format": "text"
+                }
+              ]
+            },
+            {
+              "label": "Effet",
+              "fields": [
+                {
+                  "field": "$.effect_entries[*].short_effect",
+                  "label": "Effet",
+                  "format": "text"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "get-generation",
+          "type": "list",
+          "operation": "GET /api/v2/generation/",
+          "items": "$.results",
+          "total": "$.count",
+          "pagination": {
+            "style": "offset",
+            "limit": "limit",
+            "offset": "offset"
+          },
+          "columns": [
+            {
+              "field": "$.name",
+              "label": "Nom",
+              "format": "text"
+            }
+          ],
+          "rowLink": {
+            "page": "get-generation-id",
+            "params": {
+              "id": "$.name"
+            }
+          }
+        },
+        {
+          "id": "get-generation-id",
+          "type": "detail",
+          "operation": "GET /api/v2/generation/{id}/",
+          "sections": [
+            {
+              "label": "Général",
+              "fields": [
+                {
+                  "field": "$.name",
+                  "label": "Nom",
+                  "format": "text"
+                },
+                {
+                  "field": "$.id",
+                  "label": "Numéro",
+                  "format": "number"
+                },
+                {
+                  "field": "$.main_region.name",
+                  "label": "Région principale",
+                  "format": "text"
+                }
+              ]
+            },
+            {
+              "label": "Contenu",
+              "fields": [
+                {
+                  "field": "$.version_groups[*].name",
+                  "label": "Jeux",
+                  "format": "text"
+                },
+                {
+                  "field": "$.types[*].name",
+                  "label": "Nouveaux types",
+                  "format": "text"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "capacites-badges",
+    "instruction": "Dans la fiche d'une capacité, mets le type et la catégorie en badges et regroupe les chiffres à part",
+    "page": "get-move-id",
+    "config": {
+      "version": 1,
+      "name": "PokeAPI",
+      "api": {
+        "baseUrl": "https://pokeapi.co"
+      },
+      "auth": {
+        "type": "none"
+      },
+      "navigation": [
+        {
+          "page": "get-pokemon",
+          "label": "Pokémon"
+        },
+        {
+          "page": "get-type",
+          "label": "Types"
+        },
+        {
+          "page": "get-ability",
+          "label": "Talents"
+        },
+        {
+          "page": "get-move",
+          "label": "Capacités"
+        },
+        {
+          "page": "get-berry",
+          "label": "Baies"
+        },
+        {
+          "page": "get-item",
+          "label": "Objets"
+        },
+        {
+          "page": "get-generation",
+          "label": "Générations"
+        }
+      ],
+      "pages": [
+        {
+          "id": "get-pokemon",
+          "type": "list",
+          "operation": "GET /api/v2/pokemon/",
+          "items": "$.results",
+          "total": "$.count",
+          "pagination": {
+            "style": "offset",
+            "limit": "limit",
+            "offset": "offset"
+          },
+          "columns": [
+            {
+              "field": "$.name",
+              "label": "Nom",
+              "format": "text"
+            },
+            {
+              "field": "$.url",
+              "label": "URL",
+              "format": "link"
+            }
+          ],
+          "rowLink": {
+            "page": "get-pokemon-id",
+            "params": {
+              "id": "$.name"
+            }
+          }
+        },
+        {
+          "id": "get-pokemon-id",
+          "type": "detail",
+          "operation": "GET /api/v2/pokemon/{id}/",
+          "sections": [
+            {
+              "label": "Profil",
+              "fields": [
+                {
+                  "field": "$.sprites.front_default",
+                  "label": "Sprite",
+                  "format": "image"
+                },
+                {
+                  "field": "$.id",
+                  "label": "Numéro",
+                  "format": "number"
+                },
+                {
+                  "field": "$.name",
+                  "label": "Nom",
+                  "format": "text"
+                },
+                {
+                  "field": "$.height",
+                  "label": "Taille (dm)",
+                  "format": "number"
+                },
+                {
+                  "field": "$.weight",
+                  "label": "Poids (hg)",
+                  "format": "number"
+                },
+                {
+                  "field": "$.base_experience",
+                  "label": "Expérience de base",
+                  "format": "number"
+                }
+              ]
+            },
+            {
+              "label": "Types et talents",
+              "fields": [
+                {
+                  "field": "$.types[*].type.name",
+                  "label": "Types",
+                  "format": "text"
+                },
+                {
+                  "field": "$.abilities[*].ability.name",
+                  "label": "Talents",
+                  "format": "text"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "get-type",
+          "type": "list",
+          "operation": "GET /api/v2/type/",
+          "items": "$.results",
+          "total": "$.count",
+          "pagination": {
+            "style": "offset",
+            "limit": "limit",
+            "offset": "offset"
+          },
+          "columns": [
+            {
+              "field": "$.name",
+              "label": "Nom",
+              "format": "text"
+            },
+            {
+              "field": "$.url",
+              "label": "URL",
+              "format": "link"
+            }
+          ],
+          "rowLink": {
+            "page": "get-type-id",
+            "params": {
+              "id": "$.name"
+            }
+          }
+        },
+        {
+          "id": "get-type-id",
+          "type": "detail",
+          "operation": "GET /api/v2/type/{id}/",
+          "sections": [
+            {
+              "label": "Général",
+              "fields": [
+                {
+                  "field": "$.name",
+                  "label": "Nom",
+                  "format": "text"
+                },
+                {
+                  "field": "$.id",
+                  "label": "Numéro",
+                  "format": "number"
+                },
+                {
+                  "field": "$.generation.name",
+                  "label": "Génération",
+                  "format": "text"
+                },
+                {
+                  "field": "$.move_damage_class.name",
+                  "label": "Classe de dégâts",
+                  "format": "text"
+                }
+              ]
+            },
+            {
+              "label": "Efficacité",
+              "fields": [
+                {
+                  "field": "$.damage_relations.double_damage_to[*].name",
+                  "label": "Très efficace contre",
+                  "format": "text"
+                },
+                {
+                  "field": "$.damage_relations.half_damage_to[*].name",
+                  "label": "Peu efficace contre",
+                  "format": "text"
+                },
+                {
+                  "field": "$.damage_relations.no_damage_to[*].name",
+                  "label": "Sans effet sur",
+                  "format": "text"
+                },
+                {
+                  "field": "$.damage_relations.double_damage_from[*].name",
+                  "label": "Vulnérable à",
+                  "format": "text"
+                },
+                {
+                  "field": "$.damage_relations.half_damage_from[*].name",
+                  "label": "Résiste à",
+                  "format": "text"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "get-ability",
+          "type": "list",
+          "operation": "GET /api/v2/ability/",
+          "items": "$.results",
+          "total": "$.count",
+          "pagination": {
+            "style": "offset",
+            "limit": "limit",
+            "offset": "offset"
+          },
+          "columns": [
+            {
+              "field": "$.name",
+              "label": "Nom",
+              "format": "text"
+            },
+            {
+              "field": "$.url",
+              "label": "URL",
+              "format": "link"
+            }
+          ],
+          "rowLink": {
+            "page": "get-ability-id",
+            "params": {
+              "id": "$.name"
+            }
+          }
+        },
+        {
+          "id": "get-ability-id",
+          "type": "detail",
+          "operation": "GET /api/v2/ability/{id}/",
+          "sections": [
+            {
+              "label": "Général",
+              "fields": [
+                {
+                  "field": "$.name",
+                  "label": "Nom",
+                  "format": "text"
+                },
+                {
+                  "field": "$.id",
+                  "label": "Numéro",
+                  "format": "number"
+                },
+                {
+                  "field": "$.generation.name",
+                  "label": "Génération",
+                  "format": "text"
+                },
+                {
+                  "field": "$.is_main_series",
+                  "label": "Série principale",
+                  "format": "boolean"
+                }
+              ]
+            },
+            {
+              "label": "Effet",
+              "fields": [
+                {
+                  "field": "$.effect_entries[*].short_effect",
+                  "label": "Effet",
+                  "format": "text"
+                }
+              ]
+            },
+            {
+              "label": "Pokémon",
+              "fields": [
+                {
+                  "field": "$.pokemon[*].pokemon.name",
+                  "label": "Pokémon ayant ce talent",
+                  "format": "text"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "get-move",
+          "type": "list",
+          "operation": "GET /api/v2/move/",
+          "items": "$.results",
+          "total": "$.count",
+          "pagination": {
+            "style": "offset",
+            "limit": "limit",
+            "offset": "offset"
+          },
+          "columns": [
+            {
+              "field": "$.name",
+              "label": "Nom",
+              "format": "text"
+            },
+            {
+              "field": "$.url",
+              "label": "URL",
+              "format": "link"
+            }
+          ],
+          "rowLink": {
+            "page": "get-move-id",
+            "params": {
+              "id": "$.name"
+            }
+          }
+        },
+        {
+          "id": "get-move-id",
+          "type": "detail",
+          "operation": "GET /api/v2/move/{id}/",
+          "sections": [
+            {
+              "label": "Général",
+              "fields": [
+                {
+                  "field": "$.name",
+                  "label": "Nom",
+                  "format": "text"
+                },
+                {
+                  "field": "$.type.name",
+                  "label": "Type",
+                  "format": "badge",
+                  "badgeColors": {
+                    "normal": "gray",
+                    "fire": "red",
+                    "water": "blue",
+                    "grass": "green",
+                    "electric": "yellow",
+                    "ice": "blue",
+                    "fighting": "orange",
+                    "poison": "purple",
+                    "ground": "orange",
+                    "flying": "blue",
+                    "psychic": "purple",
+                    "bug": "green",
+                    "rock": "orange",
+                    "ghost": "purple",
+                    "dragon": "blue",
+                    "dark": "gray",
+                    "steel": "gray",
+                    "fairy": "purple"
+                  }
+                },
+                {
+                  "field": "$.damage_class.name",
+                  "label": "Catégorie",
+                  "format": "badge",
+                  "badgeColors": {
+                    "physical": "orange",
+                    "special": "blue",
+                    "status": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "label": "Chiffres",
+              "fields": [
+                {
+                  "field": "$.power",
+                  "label": "Puissance",
+                  "format": "number"
+                },
+                {
+                  "field": "$.accuracy",
+                  "label": "Précision (%)",
+                  "format": "number"
+                },
+                {
+                  "field": "$.pp",
+                  "label": "PP",
+                  "format": "number"
+                },
+                {
+                  "field": "$.priority",
+                  "label": "Priorité",
+                  "format": "number"
+                }
+              ]
+            },
+            {
+              "label": "Effet",
+              "fields": [
+                {
+                  "field": "$.effect_entries[*].short_effect",
+                  "label": "Effet",
+                  "format": "text"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "get-berry",
+          "type": "list",
+          "operation": "GET /api/v2/berry/",
+          "items": "$.results",
+          "total": "$.count",
+          "pagination": {
+            "style": "offset",
+            "limit": "limit",
+            "offset": "offset"
+          },
+          "columns": [
+            {
+              "field": "$.name",
+              "label": "Nom",
+              "format": "text"
+            },
+            {
+              "field": "$.url",
+              "label": "URL",
+              "format": "link"
+            }
+          ],
+          "rowLink": {
+            "page": "get-berry-id",
+            "params": {
+              "id": "$.name"
+            }
+          }
+        },
+        {
+          "id": "get-berry-id",
+          "type": "detail",
+          "operation": "GET /api/v2/berry/{id}/",
+          "sections": [
+            {
+              "label": "Général",
+              "fields": [
+                {
+                  "field": "$.name",
+                  "label": "Nom",
+                  "format": "text"
+                },
+                {
+                  "field": "$.id",
+                  "label": "Numéro",
+                  "format": "number"
+                },
+                {
+                  "field": "$.firmness.name",
+                  "label": "Fermeté",
+                  "format": "text"
+                },
+                {
+                  "field": "$.flavors[*].flavor.name",
+                  "label": "Saveurs",
+                  "format": "text"
+                }
+              ]
+            },
+            {
+              "label": "Culture",
+              "fields": [
+                {
+                  "field": "$.growth_time",
+                  "label": "Temps de pousse (h)",
+                  "format": "number"
+                },
+                {
+                  "field": "$.max_harvest",
+                  "label": "Récolte maximale",
+                  "format": "number"
+                },
+                {
+                  "field": "$.size",
+                  "label": "Taille (mm)",
+                  "format": "number"
+                },
+                {
+                  "field": "$.smoothness",
+                  "label": "Douceur",
+                  "format": "number"
+                },
+                {
+                  "field": "$.soil_dryness",
+                  "label": "Assèchement du sol",
+                  "format": "number"
+                }
+              ]
+            },
+            {
+              "label": "Don naturel",
+              "fields": [
+                {
+                  "field": "$.natural_gift_type.name",
+                  "label": "Type",
+                  "format": "text"
+                },
+                {
+                  "field": "$.natural_gift_power",
+                  "label": "Puissance",
+                  "format": "number"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "get-item",
+          "type": "list",
+          "operation": "GET /api/v2/item/",
+          "items": "$.results",
+          "total": "$.count",
+          "pagination": {
+            "style": "offset",
+            "limit": "limit",
+            "offset": "offset"
+          },
+          "columns": [
+            {
+              "field": "$.name",
+              "label": "Nom",
+              "format": "text"
+            },
+            {
+              "field": "$.url",
+              "label": "URL",
+              "format": "link"
+            }
+          ],
+          "rowLink": {
+            "page": "get-item-id",
+            "params": {
+              "id": "$.name"
+            }
+          }
+        },
+        {
+          "id": "get-item-id",
+          "type": "detail",
+          "operation": "GET /api/v2/item/{id}/",
+          "sections": [
+            {
+              "label": "Général",
+              "fields": [
+                {
+                  "field": "$.sprites.default",
+                  "label": "Image",
+                  "format": "image"
+                },
+                {
+                  "field": "$.name",
+                  "label": "Nom",
+                  "format": "text"
+                },
+                {
+                  "field": "$.id",
+                  "label": "Numéro",
+                  "format": "number"
+                },
+                {
+                  "field": "$.category.name",
+                  "label": "Catégorie",
+                  "format": "text"
+                },
+                {
+                  "field": "$.attributes[*].name",
+                  "label": "Attributs",
+                  "format": "text"
+                }
+              ]
+            },
+            {
+              "label": "Effet",
+              "fields": [
+                {
+                  "field": "$.effect_entries[*].short_effect",
+                  "label": "Effet",
+                  "format": "text"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "get-generation",
+          "type": "list",
+          "operation": "GET /api/v2/generation/",
+          "items": "$.results",
+          "total": "$.count",
+          "pagination": {
+            "style": "offset",
+            "limit": "limit",
+            "offset": "offset"
+          },
+          "columns": [
+            {
+              "field": "$.name",
+              "label": "Nom",
+              "format": "text"
+            },
+            {
+              "field": "$.url",
+              "label": "URL",
+              "format": "link"
+            }
+          ],
+          "rowLink": {
+            "page": "get-generation-id",
+            "params": {
+              "id": "$.name"
+            }
+          }
+        },
+        {
+          "id": "get-generation-id",
+          "type": "detail",
+          "operation": "GET /api/v2/generation/{id}/",
+          "sections": [
+            {
+              "label": "Général",
+              "fields": [
+                {
+                  "field": "$.name",
+                  "label": "Nom",
+                  "format": "text"
+                },
+                {
+                  "field": "$.id",
+                  "label": "Numéro",
+                  "format": "number"
+                },
+                {
+                  "field": "$.main_region.name",
+                  "label": "Région principale",
+                  "format": "text"
+                }
+              ]
+            },
+            {
+              "label": "Contenu",
+              "fields": [
+                {
+                  "field": "$.version_groups[*].name",
+                  "label": "Jeux",
+                  "format": "text"
+                },
+                {
+                  "field": "$.types[*].name",
+                  "label": "Nouveaux types",
+                  "format": "text"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

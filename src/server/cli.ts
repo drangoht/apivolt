@@ -7,6 +7,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createApp } from './app.js'
+import { loadDemo } from './demo/demo-mode.js'
 import { loadLlmSettingsOrWarn } from './llm/settings.js'
 import { openBrowser } from './open-browser.js'
 import { loadOptions, OptionsError, type CliOptions } from './options.js'
@@ -18,6 +19,8 @@ const USAGE = `Utilisation : apivolt [dossier] [--port n] [--no-open]
   --no-open   ne pas ouvrir le navigateur
 
 Variables : APIVOLT_MODE (local|demo), APIVOLT_PORT, APIVOLT_IN_DOCKER=1 (écoute 0.0.0.0).
+Démo : APIVOLT_PUBLIC_HOST (obligatoire, valeur exacte de l'en-tête Host), APIVOLT_DEMO_DIR (défaut : demo/projects
+du paquet), APIVOLT_TRUST_PROXY=1 (IP du client lue dans X-Real-IP, posé par nginx).
 LLM (retouches) : APIVOLT_LLM_MODEL, APIVOLT_LLM_BASE_URL, APIVOLT_LLM_API_KEY, ou ~/.apivolt/settings.json.`
 
 async function main(argv: string[]): Promise<void> {
@@ -46,7 +49,16 @@ async function main(argv: string[]): Promise<void> {
   const hasClient = existsSync(path.join(clientDir, 'index.html'))
   // Réglages LLM lus en mode local seulement (la démo n'appelle jamais de modèle). Jamais la clé dans le journal.
   const llm = options.mode === 'local' ? loadLlmSettingsOrWarn(process.env, os.homedir()) : undefined
-  const app = createApp({ ...options, projectsDir, token, ...(llm ? { llm } : {}) }, hasClient ? { clientDir } : {})
+  // Mode démo : projets lus une fois au démarrage (hôtes autorisés du relais, retouches préparées validées).
+  const demo = options.mode === 'demo' ? await loadDemo(projectsDir) : undefined
+  if (demo) {
+    if (demo.allowHosts.length === 0) console.warn('Mode démo : aucun projet lisible, le relais refusera tout.')
+    else console.log(`Mode démo : ${demo.retouches.size} projet(s), hôtes autorisés : ${demo.allowHosts.join(', ')}`)
+  }
+  const app = createApp(
+    { ...options, projectsDir, token, ...(llm ? { llm } : {}), ...(demo ? { demo } : {}) },
+    hasClient ? { clientDir } : {},
+  )
 
   const server = serve({ fetch: app.fetch, hostname: options.host, port: options.port }, () => {
     const url = token ? `http://127.0.0.1:${options.port}/?token=${token}` : `http://127.0.0.1:${options.port}/`

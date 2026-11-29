@@ -3,6 +3,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createApp, type AppDeps } from '../../src/server/app.js'
+import { loadDemo } from '../../src/server/demo/demo-mode.js'
 import type { ServerOptions } from '../../src/server/options.js'
 import { TOKEN_COOKIE } from '../../src/server/security/local-guard.js'
 import type { ApivoltConfig } from '../../src/shared/config-schema.js'
@@ -360,13 +361,17 @@ describe('application', () => {
     const local = makeApp()
     const id = await createPoke(local)
     const config = await getConfig(local, id)
-    const demo = makeApp('demo')
+    const demoData = await loadDemo(tmp, () => {})
+    const demo = createApp(
+      { mode: 'demo', projectsDir: tmp, host: '127.0.0.1', port: PORT, publicHost: HOST, demo: demoData },
+      { relayFetch: fakeRelay },
+    )
     expect((await call(demo, 'GET', '/api/mode')).status).toBe(200)
     expect((await call(demo, 'PUT', `/api/projects/${id}/config`, { body: config })).status).toBe(403)
     expect((await call(demo, 'POST', '/api/projects', { body: { name: 'x', spec: pokeYaml } })).status).toBe(403)
     await call(demo, 'POST', '/api/relay', {
       body: { projectId: id, operation: 'GET /api/v2/pokemon/{id}/', pathParams: { id: '1' } },
     })
-    expect(fakeRelay.mock.calls[0]![1]).toEqual({ blockPrivate: true })
+    expect(fakeRelay.mock.calls[0]![1]).toEqual({ blockPrivate: true, allowHosts: ['pokeapi.co'] })
   })
 })
