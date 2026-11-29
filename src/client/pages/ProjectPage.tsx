@@ -11,7 +11,9 @@ import { credentials } from '../credentials.js'
 import { errorLines } from '../errors.js'
 import { ProjectProvider } from '../project-context.js'
 import { PageView } from '../renderer/PageView.js'
+import { HistoryPanel } from './HistoryPanel.js'
 import { ProjectSettings } from './ProjectSettings.js'
+import { RetouchPanel } from './RetouchPanel.js'
 
 const AUTH_LABELS: Record<ApivoltConfig['auth']['type'], string> = {
   none: 'Sans authentification',
@@ -39,7 +41,8 @@ function ProjectShell({ projectId }: { projectId: string }) {
   const project = useProject(projectId)
   const queryClient = useQueryClient()
   const [credential, setCredential] = useState(() => credentials.get(projectId))
-  const [showSettings, setShowSettings] = useState(false)
+  const [panel, setPanel] = useState<'settings' | 'retouch' | 'history' | undefined>()
+  const [retouchPage, setRetouchPage] = useState<string | undefined>()
 
   if (project.isPending) {
     return <p className="p-8 text-center text-sm text-muted-foreground">Chargement du projet…</p>
@@ -71,6 +74,11 @@ function ProjectShell({ projectId }: { projectId: string }) {
     queryClient.removeQueries({ queryKey: ['relay', projectId] })
   }
 
+  function openRetouch(target: string | undefined) {
+    setRetouchPage(target)
+    setPanel('retouch')
+  }
+
   function forgetCredential() {
     credentials.forget(projectId)
     setCredential(undefined)
@@ -87,7 +95,13 @@ function ProjectShell({ projectId }: { projectId: string }) {
             {AUTH_LABELS[config.auth.type]}
           </span>
           <div className="ml-auto flex gap-2">
-            <Button variant="outline" size="sm" onClick={() => setShowSettings((v) => !v)}>
+            <Button variant="outline" size="sm" onClick={() => openRetouch(undefined)}>
+              Retoucher
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => setPanel((p) => (p === 'history' ? undefined : 'history'))}>
+              Historique
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => setPanel((p) => (p === 'settings' ? undefined : 'settings'))}>
               Réglages
             </Button>
             {needsCredential && credential !== undefined && (
@@ -102,18 +116,32 @@ function ProjectShell({ projectId }: { projectId: string }) {
             <ProjectSidebar projectId={projectId} config={config} />
           </aside>
           <main className="min-w-0 flex-1 overflow-y-auto p-6">
-            {showSettings ? (
+            {panel === 'settings' ? (
               <ProjectSettings
                 projectId={projectId}
                 config={config}
-                onClose={() => setShowSettings(false)}
+                onClose={() => setPanel(undefined)}
                 onHostChanged={() => setCredential(undefined)}
               />
+            ) : panel === 'retouch' ? (
+              <RetouchPanel
+                projectId={projectId}
+                config={config}
+                {...(retouchPage ? { page: retouchPage } : {})}
+                onClose={() => setPanel(undefined)}
+              />
+            ) : panel === 'history' ? (
+              <HistoryPanel projectId={projectId} onClose={() => setPanel(undefined)} onHostChanged={() => setCredential(undefined)} />
             ) : config.auth.type !== 'none' && credential === undefined ? (
               <CredentialForm auth={config.auth} onSubmit={saveCredential} />
             ) : page ? (
               <div className="space-y-4">
-                <h2 className="text-xl font-semibold">{title}</h2>
+                <div className="flex items-center gap-3">
+                  <h2 className="text-xl font-semibold">{title}</h2>
+                  <Button variant="outline" size="sm" onClick={() => openRetouch(page.id)}>
+                    Retoucher cette page
+                  </Button>
+                </div>
                 <PageView key={page.id} page={page} />
               </div>
             ) : (

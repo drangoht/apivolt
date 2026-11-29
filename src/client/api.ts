@@ -7,6 +7,7 @@ import type { RelayErrorCode, RelayInput, RelayResult } from '../shared/relay.js
 export type ProjectSummary = { id: string; name: string; error?: string }
 export type ProjectData = { spec: unknown; config: ApivoltConfig }
 export type Mode = 'local' | 'demo'
+export type LlmStatus = { available: boolean; model?: string }
 
 /** Erreur renvoyée par le serveur Apivolt (`{ error }` en français) ou panne réseau. */
 export class ApiError extends Error {
@@ -27,9 +28,10 @@ function isObject(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v)
 }
 
-async function send(path: string, init?: { method?: string; body?: unknown; headers?: Record<string, string> }) {
+async function send(path: string, init?: { method?: string; body?: unknown; headers?: Record<string, string>; signal?: AbortSignal }) {
   const headers: Record<string, string> = { Accept: 'application/json', ...init?.headers }
   const options: RequestInit = { method: init?.method ?? 'GET', headers, credentials: 'same-origin' }
+  if (init?.signal) options.signal = init.signal
   if (init?.body !== undefined) {
     headers['Content-Type'] = 'application/json'
     options.body = JSON.stringify(init.body)
@@ -38,6 +40,7 @@ async function send(path: string, init?: { method?: string; body?: unknown; head
   try {
     response = await fetch(path, options)
   } catch {
+    if (init?.signal?.aborted) throw new ApiError(0, 'Requête annulée.')
     throw new ApiError(0, 'Serveur Apivolt injoignable. Vérifiez qu’il tourne toujours.')
   }
   let json: unknown
@@ -83,6 +86,24 @@ export const api = {
       ...(options.manual ? { headers: { 'X-Apivolt-Manual': '1' } } : {}),
     }),
 
+  /** Disponibilité du modèle ; 404 (mode démo : routes absentes) = indisponible. */
+  async llmStatus(): Promise<LlmStatus> {
+    const { response, json } = await send('/api/llm/status')
+    if (response.status === 404) return { available: false }
+    if (!response.ok) throw toApiError(response.status, json)
+    if (isObject(json) && json.available === true) {
+      return { available: true, ...(typeof json.model === 'string' ? { model: json.model } : {}) }
+    }
+    return { available: false }
+  },
+  /** Proposition de retouche : rien n'est enregistré côté serveur. */
+  retouch: (id: string, input: { instruction: string; page?: string }, signal?: AbortSignal) =>
+    request<{ config: ApivoltConfig }>(`/api/projects/${encodeURIComponent(id)}/retouch`, {
+      method: 'POST',
+      body: input,
+      ...(signal ? { signal } : {}),
+    }),
+
   /**
    * Appel au relais. Les échecs du relais lui-même (`TOO_LARGE`, `TIMEOUT`…) et les réponses de l'API cible, même en
    * erreur, sont renvoyés comme résultat ; seule une requête refusée par le serveur Apivolt lève une `ApiError`.
@@ -106,6 +127,14 @@ export function useMode() {
 
 export function useProjects() {
   return useQuery({ queryKey: ['projects'], queryFn: api.listProjects })
+}
+
+export function useLlmStatus() {
+  return useQuery({ queryKey: ['llm-status'], queryFn: api.llmStatus, staleTime: Infinity })
+}
+
+export function useHistory(id: string) {
+  return useQuery({ queryKey: ['history', id], queryFn: () => api.history(id) })
 }
 
 export function useProject(id: string) {
