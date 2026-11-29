@@ -6,6 +6,10 @@ Apivolt turns the OpenAPI (or Swagger) spec of an API into an interface you can 
 forms, search. Each project is described by an `apivolt.json` file; you tweak it in plain language ("show results as
 cards", "hide the id column") and every tweak is versioned, so it can be undone.
 
+The spec is imported from a JSON or YAML file, from its URL (downloaded by the Apivolt server, redirects included; a
+relative server address in the spec is resolved against that URL), or written by the LLM from the pages of a
+documentation site.
+
 Online demo (read-only, no LLM): https://apivolt.thognard.net
 
 ## Installation

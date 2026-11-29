@@ -342,6 +342,18 @@ describe('buildDefaultConfig — règles', () => {
     expect(none.api.baseUrl).toBe('https://example.invalid')
   })
 
+  it('spec téléchargée : serveur relatif ou absent résolu par rapport à son URL', () => {
+    const specUrl = new URL('https://petstore3.swagger.io/api/v3/openapi.json')
+    const absolute = buildDefaultConfig(minimal({}, { servers: [{ url: '/api/v3' }] }), 't', { specUrl })
+    expect(absolute.api.baseUrl).toBe('https://petstore3.swagger.io/api/v3')
+    const sibling = buildDefaultConfig(minimal({}, { servers: [{ url: 'v2/' }] }), 't', { specUrl })
+    expect(sibling.api.baseUrl).toBe('https://petstore3.swagger.io/api/v3/v2')
+    const none = buildDefaultConfig({ ...minimal({}), servers: undefined } as OpenApiDoc, 't', { specUrl })
+    expect(none.api.baseUrl).toBe('https://petstore3.swagger.io')
+    const full = buildDefaultConfig(minimal({}), 't', { specUrl })
+    expect(full.api.baseUrl).toBe('https://api.example.com')
+  })
+
   it('retire les identifiants d’une URL de serveur', () => {
     const config = buildDefaultConfig(minimal({}, { servers: [{ url: 'https://user:pw@api.example.com/v1' }] }), 't')
     expect(config.api.baseUrl).toBe('https://api.example.com/v1')

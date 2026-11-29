@@ -10,6 +10,8 @@ import { jsonError, makeRedactor } from './routes/errors.js'
 import { llmRoutes } from './routes/llm.js'
 import { projectRoutes } from './routes/projects.js'
 import { relayRoutes } from './routes/relay.js'
+import { specUrlRoutes } from './routes/spec-url.js'
+import { createSpecFetcher, type FetchSpecText } from './spec/fetch-spec.js'
 import { localGuard } from './security/local-guard.js'
 import { clientIp, concurrencyLimit, rateLimit } from './security/rate-limit.js'
 import { isReadOperation } from '../shared/operations.js'
@@ -28,6 +30,8 @@ export type AppDeps = {
   retouchBudgetMs?: number
   /** Remplace le téléchargement gardé des pages de documentation (tests). */
   docsFetchPage?: FetchPage
+  /** Remplace le téléchargement gardé d'une spec par URL (tests). */
+  specFetch?: FetchSpecText
   /** Dossier `dist/client` (absolu) ; sans lui, aucun fichier statique n'est servi. */
   clientDir?: string
 }
@@ -87,6 +91,8 @@ export function createApp(options: ServerOptions, deps: AppDeps = {}): Hono {
         redact,
       ),
     )
+    // Mode local : la spec peut être sur le réseau privé (route absente en démo).
+    app.route('/api', specUrlRoutes(store, deps.specFetch ?? createSpecFetcher({ blockPrivate: false }), redact))
   }
   if (options.mode === 'demo' && demo) app.route('/api/projects', demoProjectRoutes(demo))
   app.route('/api/projects', projectRoutes(store, redact))

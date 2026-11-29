@@ -47,6 +47,55 @@ describe('ProjectsPage', () => {
     expect(calls.find((c) => c.method === 'POST')?.body).toEqual({ name: 'pokeapi', spec: 'openapi: 3.0.0' })
   })
 
+  describe('Depuis une URL', () => {
+    async function openUrlTab() {
+      fireEvent.click(await screen.findByRole('tab', { name: 'Depuis une URL' }))
+    }
+
+    it('URL seule → POST from-url sans nom, puis ouverture du projet', async () => {
+      const { calls } = mockFetch((call) => {
+        if (call.method === 'POST') return [201, { id: 'petstore' }]
+        if (call.url === '/api/projects') return [200, []]
+        if (call.url === '/api/mode') return [200, { mode: 'local' }]
+        return [404, { error: 'Projet introuvable.' }]
+      })
+      renderWithProviders(<App />)
+      await openUrlTab()
+      fireEvent.change(await screen.findByLabelText('URL de la spec'), {
+        target: { value: ' https://petstore3.swagger.io/api/v3/openapi.json ' },
+      })
+      fireEvent.click(screen.getByRole('button', { name: 'Importer' }))
+      await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/p/petstore'))
+      const post = calls.find((c) => c.method === 'POST')
+      expect(post?.url).toBe('/api/projects/from-url')
+      expect(post?.body).toEqual({ url: 'https://petstore3.swagger.io/api/v3/openapi.json' })
+    })
+
+    it('nom choisi envoyé ; échec du serveur → message affiché', async () => {
+      const { calls } = mockFetch((call) => {
+        if (call.method === 'POST') return [502, { error: 'Le serveur a répondu 404 pour cette adresse.' }]
+        return call.url === '/api/projects' ? [200, []] : [200, { mode: 'local' }]
+      })
+      renderWithProviders(<App />)
+      await openUrlTab()
+      fireEvent.change(await screen.findByLabelText('URL de la spec'), { target: { value: 'https://a.example/spec.yaml' } })
+      fireEvent.change(screen.getByLabelText('Nom du projet'), { target: { value: 'Mon API' } })
+      fireEvent.click(screen.getByRole('button', { name: 'Importer' }))
+      expect(await screen.findByText('Le serveur a répondu 404 pour cette adresse.')).toBeInTheDocument()
+      expect(calls.find((c) => c.method === 'POST')?.body).toEqual({ url: 'https://a.example/spec.yaml', name: 'Mon API' })
+    })
+
+    it('URL invalide → message local, aucun appel', async () => {
+      const { calls } = mockFetch((call) => (call.url === '/api/projects' ? [200, []] : [200, { mode: 'local' }]))
+      renderWithProviders(<App />)
+      await openUrlTab()
+      fireEvent.change(await screen.findByLabelText('URL de la spec'), { target: { value: 'file:///etc/passwd' } })
+      fireEvent.click(screen.getByRole('button', { name: 'Importer' }))
+      expect(await screen.findByText(/adresse http ou https/)).toBeInTheDocument()
+      expect(calls.some((c) => c.method === 'POST')).toBe(false)
+    })
+  })
+
   describe('Depuis une documentation', () => {
     async function openDocsTab() {
       fireEvent.click(await screen.findByRole('tab', { name: 'Depuis une documentation' }))

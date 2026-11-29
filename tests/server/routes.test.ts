@@ -375,3 +375,64 @@ describe('application', () => {
     expect(fakeRelay.mock.calls[0]![1]).toEqual({ blockPrivate: true, allowHosts: ['pokeapi.co'], maxBytes: 1024 * 1024 })
   })
 })
+
+describe('POST /api/projects/from-url', () => {
+  const petstore = JSON.stringify({
+    openapi: '3.0.3',
+    info: { title: 'Petstore', version: '1' },
+    servers: [{ url: '/api/v3' }],
+    paths: { '/pet/{petId}': { get: { parameters: [{ name: 'petId', in: 'path', required: true, schema: { type: 'integer' } }], responses: { '200': { description: 'ok' } } } } },
+  })
+
+  function makeUrlApp(specFetch: NonNullable<AppDeps['specFetch']>) {
+    const options: ServerOptions = { mode: 'local', projectsDir: tmp, host: '127.0.0.1', port: PORT, token: TOKEN }
+    return createApp(options, { relayFetch: fakeRelay, specFetch })
+  }
+
+  it('télécharge la spec, nomme le projet d’après son titre et résout le serveur relatif', async () => {
+    const specFetch = vi.fn<NonNullable<AppDeps['specFetch']>>(async () => ({ status: 200, contentType: 'application/json', text: petstore }))
+    const app = makeUrlApp(specFetch)
+    const res = await call(app, 'POST', '/api/projects/from-url', { body: { url: 'https://petstore3.swagger.io/api/v3/openapi.json' } })
+    expect(res.status).toBe(201)
+    const { id } = (await res.json()) as { id: string }
+    const config = await getConfig(app, id)
+    expect(config.name).toBe('Petstore')
+    expect(config.api.baseUrl).toBe('https://petstore3.swagger.io/api/v3')
+    expect(specFetch.mock.calls[0]![0].href).toBe('https://petstore3.swagger.io/api/v3/openapi.json')
+  })
+
+  it('accepte du YAML et un nom choisi', async () => {
+    const app = makeUrlApp(async () => ({ status: 200, contentType: 'text/plain', text: pokeYaml }))
+    const res = await call(app, 'POST', '/api/projects/from-url', { body: { url: 'https://raw.example/pokeapi.yml', name: 'Pokés' } })
+    expect(res.status).toBe(201)
+    expect((await getConfig(app, ((await res.json()) as { id: string }).id)).name).toBe('Pokés')
+  })
+
+  it('contenu qui n’est pas une spec → 400, aucun projet créé', async () => {
+    const app = makeUrlApp(async () => ({ status: 200, contentType: 'text/html', text: '<html><body>Pas une spec</body></html>' }))
+    const res = await call(app, 'POST', '/api/projects/from-url', { body: { url: 'https://a.example/' } })
+    expect(res.status).toBe(400)
+    expect((await (await call(app, 'GET', '/api/projects')).json()) as unknown[]).toEqual([])
+  })
+
+  it('URL refusée avant tout téléchargement', async () => {
+    const specFetch = vi.fn<NonNullable<AppDeps['specFetch']>>()
+    const app = makeUrlApp(specFetch)
+    const res = await call(app, 'POST', '/api/projects/from-url', { body: { url: 'file:///etc/passwd' } })
+    expect(res.status).toBe(400)
+    expect(specFetch).not.toHaveBeenCalled()
+  })
+
+  it('échec du téléchargement → statut et message clairs', async () => {
+    const app = makeUrlApp(async () => ({ error: 'NETWORK', message: 'Erreur réseau (ECONNREFUSED)' }))
+    const res = await call(app, 'POST', '/api/projects/from-url', { body: { url: 'http://localhost:9/openapi.json' } })
+    expect(res.status).toBe(502)
+    expect(((await res.json()) as { error: string }).error).toContain('ECONNREFUSED')
+  })
+
+  it('corps invalide ou sans jeton → refusé', async () => {
+    const app = makeUrlApp(async () => ({ status: 200, contentType: '', text: petstore }))
+    expect((await call(app, 'POST', '/api/projects/from-url', { body: { url: 'https://a.example', extra: 1 } })).status).toBe(400)
+    expect((await call(app, 'POST', '/api/projects/from-url', { body: { url: 'https://a.example' }, auth: false })).status).toBe(401)
+  })
+})

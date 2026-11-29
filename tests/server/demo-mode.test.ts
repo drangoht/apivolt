@@ -206,10 +206,11 @@ describe('application en mode démo', () => {
     }
   })
 
-  it('routes LLM et crawl absentes (404)', async () => {
+  it('routes LLM, crawl et import par URL absentes (404)', async () => {
     const app = makeDemo()
     expect((await call(app, 'POST', '/api/projects/pokeapi/retouch', { body: { instruction: 'x' } })).status).toBe(404)
     expect((await call(app, 'POST', '/api/projects/from-docs', { body: { url: 'https://x.example', name: 'x' } })).status).toBe(404)
+    expect((await call(app, 'POST', '/api/projects/from-url', { body: { url: 'https://x.example/openapi.json' } })).status).toBe(404)
   })
 
   it('GET /api/projects/:id/retouches renvoie les retouches préparées', async () => {

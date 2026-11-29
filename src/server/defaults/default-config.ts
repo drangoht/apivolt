@@ -48,13 +48,27 @@ type Op = OperationEntry & {
 
 // --- serveur et authentification ---------------------------------------------------------------
 
-function resolveApi(spec: OpenApiDoc): ApivoltConfig['api'] {
+/**
+ * Serveur de l'API. Une adresse relative (`/api/v3`) ou l'absence de `servers` se résout, comme le prévoit OpenAPI,
+ * par rapport à l'URL d'où la spec a été téléchargée ; sans elle (import d'un fichier), repli sur `FALLBACK_BASE_URL`.
+ */
+function resolveApi(spec: OpenApiDoc, specUrl?: URL): ApivoltConfig['api'] {
   const server = spec.servers?.[0]
-  if (!server) return { baseUrl: FALLBACK_BASE_URL }
+  if (!server) return { baseUrl: specUrl ? specUrl.origin : FALLBACK_BASE_URL }
   const variables: Record<string, string> = {}
   for (const [name, variable] of Object.entries(server.variables ?? {})) variables[name] = String(variable.default)
   let url = server.url.replace(/\{([^}]*)\}/g, (_, name: string) => variables[name] ?? '')
-  if (!/^https?:\/\//i.test(url)) url = FALLBACK_BASE_URL + (url.startsWith('/') ? url : `/${url}`)
+  if (!/^https?:\/\//i.test(url)) {
+    let resolved: string | undefined
+    if (specUrl) {
+      try {
+        resolved = new URL(url || '/', specUrl).href
+      } catch {
+        resolved = undefined
+      }
+    }
+    url = resolved ?? FALLBACK_BASE_URL + (url.startsWith('/') ? url : `/${url}`)
+  }
   let baseUrl = FALLBACK_BASE_URL
   try {
     const parsed = new URL(url)
@@ -303,8 +317,11 @@ function itemField(item: Schema, param: string): string | undefined {
 
 // --- assemblage ----------------------------------------------------------------------------------
 
-/** Config `apivolt.json` utilisable telle quelle, déduite de la spec (aucun LLM). */
-export function buildDefaultConfig(spec: OpenApiDoc, name: string): ApivoltConfig {
+/**
+ * Config `apivolt.json` utilisable telle quelle, déduite de la spec (aucun LLM). `specUrl` : adresse d'où la spec a
+ * été téléchargée, pour résoudre un serveur relatif.
+ */
+export function buildDefaultConfig(spec: OpenApiDoc, name: string, opts: { specUrl?: URL } = {}): ApivoltConfig {
   const ops = prepareOperations(spec)
   const usedIds = new Set<string>()
   const uniqueId = (op: Op) => {
@@ -357,7 +374,7 @@ export function buildDefaultConfig(spec: OpenApiDoc, name: string): ApivoltConfi
   return {
     version: CONFIG_VERSION,
     name,
-    api: resolveApi(spec),
+    api: resolveApi(spec, opts.specUrl),
     auth: resolveAuth(spec),
     navigation: buildNavigation(navCandidates, groupsWithList),
     pages,
