@@ -2,7 +2,14 @@ import { createServer, type IncomingHttpHeaders, type Server } from 'node:http'
 import type { AddressInfo, Socket } from 'node:net'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { buildRelayRequest, type RelayRequest } from '../../src/server/relay/build-request.js'
-import { fetchGuarded, relayFetch, RELAY_MAX_BYTES, RELAY_TIMEOUT_MS } from '../../src/server/relay/fetch.js'
+import { Agent } from 'undici'
+import {
+  fetchGuarded,
+  relayFetch,
+  RELAY_MAX_BYTES,
+  RELAY_TIMEOUT_MS,
+  type FetchGuardedOptions,
+} from '../../src/server/relay/fetch.js'
 import type { Project } from '../../src/server/projects/store.js'
 import type { GuardLookup } from '../../src/server/security/ip-guard.js'
 import type { OpenApiDoc } from '../../src/shared/operations.js'
@@ -264,5 +271,16 @@ describe('fetchGuarded', () => {
     expect(await fetchGuarded(new URL('/text', base), { ...opts, blockPrivate: true })).toMatchObject({
       error: 'FORBIDDEN_HOST',
     })
+  })
+
+  it('un agent arbitraire fourni par l’appelant ne contourne pas la garde', async () => {
+    const rogue = new Agent()
+    try {
+      // Option retirée du type : on force le passage pour vérifier qu'elle est ignorée à l'exécution.
+      const sneaky = { ...opts, blockPrivate: true, dispatcher: rogue } as unknown as FetchGuardedOptions
+      expect(await fetchGuarded(new URL('/text', base), sneaky)).toMatchObject({ error: 'FORBIDDEN_HOST' })
+    } finally {
+      await rogue.destroy()
+    }
   })
 })

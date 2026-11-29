@@ -1,4 +1,4 @@
-import { fetch, type Dispatcher } from 'undici'
+import { fetch } from 'undici'
 import { createGuardedDispatcher, isForbiddenHostError, type GuardLookup } from '../security/ip-guard.js'
 import type { RelayError, RelayResult } from '../../shared/relay.js'
 import type { RelayRequest } from './build-request.js'
@@ -15,8 +15,6 @@ export type FetchGuardedOptions = {
   init?: { method?: string; headers?: Headers; body?: string }
   /** Résolution DNS injectable (tests). */
   lookup?: GuardLookup
-  /** Agent fourni par l'appelant (il doit alors être gardé) ; sinon un agent gardé est créé puis détruit. */
-  dispatcher?: Dispatcher
 }
 
 export type FetchGuardedResponse = { status: number; contentType: string; text: string; location?: string }
@@ -34,14 +32,12 @@ export async function fetchGuarded(url: URL, opts: FetchGuardedOptions): Promise
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return forbidden(`Protocole refusé : ${url.protocol}`)
   if (url.username || url.password) return forbidden("URL avec identifiants refusée")
 
-  const ownDispatcher = opts.dispatcher
-    ? undefined
-    : createGuardedDispatcher({
-        blockPrivate: opts.blockPrivate,
-        lookup: opts.lookup,
-        connectTimeoutMs: Math.min(opts.timeoutMs, MAX_CONNECT_TIMEOUT_MS),
-      })
-  const dispatcher = opts.dispatcher ?? ownDispatcher
+  // Toujours un agent gardé créé ici : aucun agent fourni par l'appelant ne peut contourner la garde.
+  const dispatcher = createGuardedDispatcher({
+    blockPrivate: opts.blockPrivate,
+    lookup: opts.lookup,
+    connectTimeoutMs: Math.min(opts.timeoutMs, MAX_CONNECT_TIMEOUT_MS),
+  })
   const controller = new AbortController()
   let timedOut = false
   const timer = setTimeout(() => {
@@ -100,7 +96,7 @@ export async function fetchGuarded(url: URL, opts: FetchGuardedOptions): Promise
     return { error: 'NETWORK', message: `Erreur réseau${networkCode(err)}` }
   } finally {
     clearTimeout(timer)
-    if (ownDispatcher) await ownDispatcher.destroy().catch(() => {})
+    await dispatcher.destroy().catch(() => {})
   }
 }
 
