@@ -106,4 +106,4 @@ Design: `docs/superpowers/specs/2026-11-28-apivolt-refonte-design.md` (in French
 
 ## License
 
-To be defined.
+MIT, see [LICENSE](LICENSE).
