@@ -29,6 +29,25 @@ const FromDocsBodySchema = z.strictObject({
   name: z.string().trim().min(1).max(200),
 })
 
+function originOf(url: string): string | undefined {
+  try {
+    return new URL(url).origin
+  } catch {
+    return undefined
+  }
+}
+
+/** Avertissement si l'API (serveur choisi par le modèle) n'est pas sur l'origine de la documentation. */
+export function originWarning(baseUrl: string, docsUrl: string): string | undefined {
+  const api = originOf(baseUrl)
+  const docs = originOf(docsUrl)
+  if (api !== undefined && api === docs) return undefined
+  return (
+    `Attention : la spec générée envoie les appels (et vos identifiants) à ${api ?? baseUrl}, ` +
+    `pas à l’origine de la documentation (${docs ?? docsUrl}). Vérifiez cette adresse avant de saisir un identifiant.`
+  )
+}
+
 /**
  * Routes LLM, montées sous `/api` en mode local seulement (en démo, elles n'existent pas : 404).
  * `llm` absent : modèle non configuré (statut `available: false`, retouche 503).
@@ -114,8 +133,12 @@ export function llmRoutes(store: ProjectStore, options: LlmRoutesOptions, redact
       const signal = c.req.raw.signal
       const text = await crawlDocs(url, options.fetchPage, options.crawlLimits, { signal })
       const spec = await specFromDocs(text, llm, { signal, budgetMs })
-      const id = await store.create(name, spec, buildDefaultConfig(spec, name))
-      return c.json({ id }, 201)
+      const config = buildDefaultConfig(spec, name)
+      const id = await store.create(name, spec, config)
+      // Le modèle choisit le serveur de la spec : si ce n'est pas l'origine de la documentation, le dire avant que
+      // l'utilisateur n'y envoie des identifiants.
+      const warning = originWarning(config.api.baseUrl, url)
+      return c.json(warning ? { id, warning } : { id }, 201)
     } catch (err) {
       if (err instanceof DocsUrlError) return jsonError(c, 400, err.message)
       if (err instanceof DocsContentError) return jsonError(c, 422, err.message)

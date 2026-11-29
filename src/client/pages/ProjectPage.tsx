@@ -187,7 +187,7 @@ function ProjectBody({ projectId, serverConfig, demo }: { projectId: string; ser
             ) : panel === 'history' ? (
               <HistoryPanel projectId={projectId} onClose={() => setPanel(undefined)} onHostChanged={() => setCredential(undefined)} />
             ) : config.auth.type !== 'none' && credential === undefined ? (
-              <CredentialForm auth={config.auth} onSubmit={saveCredential} />
+              <CredentialForm auth={config.auth} baseUrl={config.api.baseUrl} onSubmit={saveCredential} />
             ) : (
               pageContent
             )}

@@ -333,6 +333,24 @@ describe('POST /api/projects/from-docs', () => {
     expect(project.config.name).toBe('Docs API')
   })
 
+  it('serveur de la spec sur une autre origine que la documentation : { id, warning } nommant l’origine', async () => {
+    const app = makeApp({ llm: fakeLlm(JSON.stringify(VALID_SPEC)), fetchPage: docs() })
+    const res = await call(app, 'POST', '/api/projects/from-docs', { url: 'https://docs.example.com/api/', name: 'x' })
+    expect(res.status).toBe(201)
+    const body = (await res.json()) as { id: string; warning?: string }
+    expect(body.id).toEqual(expect.any(String))
+    expect(body.warning).toContain('https://api.example.com')
+    expect(body.warning).toContain('https://docs.example.com')
+  })
+
+  it('serveur de la spec sur la même origine que la documentation : pas d’avertissement', async () => {
+    const spec = { ...VALID_SPEC, servers: [{ url: 'https://docs.example.com/v1' }] }
+    const app = makeApp({ llm: fakeLlm(JSON.stringify(spec)), fetchPage: docs() })
+    const res = await call(app, 'POST', '/api/projects/from-docs', { url: 'https://docs.example.com/api/', name: 'x' })
+    expect(res.status).toBe(201)
+    expect(await res.json()).toEqual({ id: expect.any(String) })
+  })
+
   it('400 : URL invalide, corps invalide ; 413 au-delà de 4 Ko', async () => {
     const fetchPage = docs()
     const llm = fakeLlm(JSON.stringify(VALID_SPEC))

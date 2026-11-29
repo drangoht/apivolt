@@ -85,6 +85,27 @@ describe('ProjectsPage', () => {
       expect(post?.body).toEqual({ url: 'https://docs.example.com/api/', name: 'Docs API' })
     })
 
+    it('avertissement d’origine → affiché avant l’ouverture du projet, qui attend un clic', async () => {
+      const warning = 'Les appels et identifiants iront à https://api.autre.example, pas à https://docs.example.com.'
+      mockFetch((call) => {
+        if (call.url === '/api/llm/status') return [200, { available: true }]
+        if (call.method === 'POST') return [201, { id: 'docs-api', warning }]
+        if (call.url === '/api/projects') return [200, []]
+        if (call.url === '/api/mode') return [200, { mode: 'local' }]
+        return [404, { error: 'Projet introuvable.' }]
+      })
+      renderWithProviders(<App />)
+      await openDocsTab()
+      fireEvent.change(await screen.findByLabelText('URL de la documentation'), {
+        target: { value: 'https://docs.example.com/api/' },
+      })
+      fireEvent.click(screen.getByRole('button', { name: 'Générer la spec' }))
+      expect(await screen.findByText(warning)).toBeInTheDocument()
+      expect(screen.getByTestId('location')).not.toHaveTextContent('/p/docs-api')
+      fireEvent.click(screen.getByRole('button', { name: 'Ouvrir le projet' }))
+      await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/p/docs-api'))
+    })
+
     it('nom par défaut tiré de l’hôte ; échec 422 → message et détails', async () => {
       const { calls } = mockFetch((call) => {
         if (call.url === '/api/llm/status') return [200, { available: true }]

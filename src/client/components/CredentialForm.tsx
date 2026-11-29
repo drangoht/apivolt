@@ -7,7 +7,17 @@ import { Label } from './ui/label.js'
 
 type Props = {
   auth: Exclude<Auth, { type: 'none' }>
+  /** `api.baseUrl` de la config affichée : l'origine à laquelle le relais enverra l'identifiant. */
+  baseUrl: string
   onSubmit: (credential: string) => void
+}
+
+function originOf(baseUrl: string): string {
+  try {
+    return new URL(baseUrl).origin
+  } catch {
+    return baseUrl
+  }
 }
 
 function describe(auth: Props['auth']): string {
@@ -22,7 +32,7 @@ function describe(auth: Props['auth']): string {
 }
 
 /** Saisie de l'identifiant de l'API cible ; il reste dans ce navigateur et n'est transmis qu'au relais. */
-export function CredentialForm({ auth, onSubmit }: Props) {
+export function CredentialForm({ auth, baseUrl, onSubmit }: Props) {
   const [secret, setSecret] = useState('')
   const [user, setUser] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -54,6 +64,9 @@ export function CredentialForm({ auth, onSubmit }: Props) {
       </CardHeader>
       <CardContent>
         <form onSubmit={submit} className="space-y-4" noValidate>
+          <p className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900 break-words">
+            Cet identifiant sera envoyé à <strong>{originOf(baseUrl)}</strong>.
+          </p>
           {auth.type === 'basic' && (
             <div className="space-y-2">
               <Label htmlFor="cred-user">Utilisateur</Label>

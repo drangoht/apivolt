@@ -41,6 +41,7 @@ export function DocsImportForm() {
   const [url, setUrl] = useState('')
   const [name, setName] = useState('')
   const [localError, setLocalError] = useState<string | null>(null)
+  const [created, setCreated] = useState<{ id: string; warning: string } | null>(null)
   const controller = useRef<AbortController | null>(null)
 
   const create = useMutation({
@@ -49,11 +50,27 @@ export function DocsImportForm() {
       controller.current = c
       return api.createFromDocs(input, c.signal)
     },
-    onSuccess: async ({ id }) => {
+    onSuccess: async ({ id, warning }) => {
       await queryClient.invalidateQueries({ queryKey: ['projects'] })
-      void navigate(`/p/${encodeURIComponent(id)}`)
+      // API sur une autre origine que la documentation : l'utilisateur lit l'avertissement avant d'ouvrir le projet.
+      if (warning) setCreated({ id, warning })
+      else void navigate(`/p/${encodeURIComponent(id)}`)
     },
   })
+
+  if (created) {
+    return (
+      <div className="space-y-4">
+        <div role="alert" className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+          <p className="font-semibold">Projet créé : vérifiez l’adresse de l’API</p>
+          <p className="mt-1 break-words">{created.warning}</p>
+        </div>
+        <Button type="button" className="w-full" onClick={() => void navigate(`/p/${encodeURIComponent(created.id)}`)}>
+          Ouvrir le projet
+        </Button>
+      </div>
+    )
+  }
 
   function submit(event: FormEvent) {
     event.preventDefault()
