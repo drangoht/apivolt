@@ -1,4 +1,6 @@
 import { cp, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
+import http from 'node:http'
+import type { AddressInfo } from 'node:net'
 import os from 'node:os'
 import path from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
@@ -7,7 +9,7 @@ import { createApp, type AppDeps } from '../../src/server/app.js'
 import { defaultDemoDir, loadDemo, type DemoData } from '../../src/server/demo/demo-mode.js'
 import { loadOptions, OptionsError, type ServerOptions } from '../../src/server/options.js'
 import { relayFetch } from '../../src/server/relay/fetch.js'
-import { rateLimit } from '../../src/server/security/rate-limit.js'
+import { ipKey, rateLimit } from '../../src/server/security/rate-limit.js'
 import { checkConfigConsistency } from '../../src/shared/config-checks.js'
 import { parseConfig, type ApivoltConfig } from '../../src/shared/config-schema.js'
 import type { OpenApiDoc } from '../../src/shared/operations.js'
@@ -301,6 +303,82 @@ describe('application en mode démo', () => {
     }
   })
 
+  const relayBody = { projectId: 'catapi', operation: 'GET /images/search' }
+
+  it('relais : 8 appels simultanés au plus, le 9ᵉ → 503 immédiat avec Retry-After: 5', async () => {
+    let release!: () => void
+    const gate = new Promise<void>((resolve) => (release = resolve))
+    const slowRelay = vi.fn<NonNullable<AppDeps['relayFetch']>>(async (): Promise<RelayResult> => {
+      await gate
+      return { status: 200, contentType: 'application/json', body: [], truncated: false }
+    })
+    const app = makeDemo({ trustProxy: true }, { relayFetch: slowRelay })
+    // IP différentes : seule la limite globale de simultanéité joue.
+    const pending = Array.from({ length: 8 }, (_, i) =>
+      call(app, 'POST', '/api/relay', { body: relayBody, headers: { 'x-real-ip': `192.0.2.${i + 1}` } }),
+    )
+    await vi.waitFor(() => expect(slowRelay).toHaveBeenCalledTimes(8))
+    const ninth = await call(app, 'POST', '/api/relay', { body: relayBody, headers: { 'x-real-ip': '192.0.2.99' } })
+    expect(ninth.status).toBe(503)
+    expect(ninth.headers.get('retry-after')).toBe('5')
+    expect(await ninth.json()).toEqual({ error: expect.any(String) })
+    expect(slowRelay).toHaveBeenCalledTimes(8)
+    // Les autres routes ne sont pas concernées.
+    expect((await call(app, 'GET', '/api/health', { headers: { 'x-real-ip': '192.0.2.99' } })).status).toBe(200)
+    release()
+    for (const res of await Promise.all(pending)) expect(res.status).toBe(200)
+    // Places libérées (y compris en cas d'erreur) : un nouvel appel passe.
+    expect((await call(app, 'POST', '/api/relay', { body: relayBody, headers: { 'x-real-ip': '192.0.2.99' } })).status).toBe(200)
+  })
+
+  it('relais : 20 appels par minute et par IP, le 21ᵉ → 429, les autres routes /api passent encore', async () => {
+    const app = makeDemo()
+    for (let i = 0; i < 20; i++) expect((await call(app, 'POST', '/api/relay', { body: relayBody })).status).toBe(200)
+    const limited = await call(app, 'POST', '/api/relay', { body: relayBody })
+    expect(limited.status).toBe(429)
+    expect(Number(limited.headers.get('retry-after'))).toBeGreaterThan(0)
+    expect((await call(app, 'GET', '/api/projects')).status).toBe(200)
+    expect((await call(app, 'GET', '/api/health')).status).toBe(200)
+  })
+
+  it('relais : réponse de 2 Mo → TOO_LARGE (plafond 1 Mo en démo)', async () => {
+    const big = 'x'.repeat(2 * 1024 * 1024)
+    const server = http.createServer((_req, res) => {
+      res.writeHead(200, { 'content-type': 'text/plain' })
+      res.end(big)
+    })
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
+    const { port } = server.address() as AddressInfo
+    try {
+      // Vrai relayFetch avec les options données par l'app ; seule la destination est redirigée vers le serveur local
+      // (la garde des adresses privées est levée pour ce test, sans toucher au plafond d'octets).
+      const toLocal: NonNullable<AppDeps['relayFetch']> = (req, opts) => {
+        expect(opts.maxBytes).toBe(1024 * 1024)
+        return relayFetch({ ...req, url: new URL(`http://127.0.0.1:${port}/`) }, { ...opts, blockPrivate: false, allowHosts: undefined })
+      }
+      const res = await call(makeDemo({}, { relayFetch: toLocal }), 'POST', '/api/relay', { body: relayBody })
+      expect(res.status).toBe(502)
+      expect(await res.json()).toMatchObject({ error: 'TOO_LARGE' })
+    } finally {
+      await new Promise<void>((resolve) => server.close(() => resolve()))
+    }
+  })
+
+  it('limite par IP : une IPv6 compte par préfixe /64, une IPv4 mappée comme l’IPv4', async () => {
+    const app = makeDemo({ trustProxy: true })
+    for (let i = 0; i < 60; i++) {
+      // Adresses différentes du même /64 : un seul compteur.
+      const ip = `2001:db8:1:2::${(i + 1).toString(16)}`
+      expect((await call(app, 'GET', '/api/health', { headers: { 'x-real-ip': ip } })).status).toBe(200)
+    }
+    expect((await call(app, 'GET', '/api/health', { headers: { 'x-real-ip': '2001:db8:1:2:ffff::9' } })).status).toBe(429)
+    expect((await call(app, 'GET', '/api/health', { headers: { 'x-real-ip': '2001:db8:1:3::1' } })).status).toBe(200)
+
+    for (let i = 0; i < 30; i++) await call(app, 'GET', '/api/health', { headers: { 'x-real-ip': '203.0.113.50' } })
+    for (let i = 0; i < 30; i++) await call(app, 'GET', '/api/health', { headers: { 'x-real-ip': '::ffff:203.0.113.50' } })
+    expect((await call(app, 'GET', '/api/health', { headers: { 'x-real-ip': '203.0.113.50' } })).status).toBe(429)
+  })
+
   it('refuse de démarrer sans hôte public ou sans données de démo', () => {
     expect(() => makeDemo({ publicHost: undefined })).toThrow()
     expect(() => makeDemo({ demo: undefined })).toThrow()
@@ -360,6 +438,37 @@ describe('rateLimit', () => {
     now = 5_000
     await hit(app, 'nouveau')
     expect(limiter.size()).toBe(1)
+  })
+})
+
+describe('rateLimit : table pleine et clés IP', () => {
+  const hit = (app: Hono, key: string) => app.request('http://x/', { headers: { 'x-key': key } })
+
+  it('table pleine d’entrées vivantes : nouvelle clé acceptée, plus ancienne évincée, une seule purge par fenêtre', async () => {
+    let now = 0
+    const limiter = rateLimit({ windowMs: 60_000, max: 5, maxKeys: 3, keyOf: (c) => c.req.header('x-key') ?? '', now: () => now })
+    const app = new Hono()
+    app.use('*', limiter)
+    app.get('*', (c) => c.text('ok'))
+    for (const k of ['a', 'b', 'c']) await hit(app, k)
+    const sweepsBefore = limiter.sweeps()
+    for (let i = 0; i < 20; i++) {
+      now += 10
+      expect((await hit(app, `n${i}`)).status).toBe(200)
+      expect(limiter.size()).toBeLessThanOrEqual(3)
+    }
+    expect(limiter.sweeps()).toBe(sweepsBefore)
+    now += 60_000
+    await hit(app, 'apres')
+    expect(limiter.sweeps()).toBe(sweepsBefore + 1)
+  })
+
+  it('ipKey : IPv6 → préfixe /64, IPv4 mappée → IPv4, IPv4 inchangée', () => {
+    expect(ipKey('2001:db8:1:2::1')).toBe(ipKey('2001:DB8:1:2:ffff:ffff:ffff:ffff'))
+    expect(ipKey('2001:db8:1:2::1')).not.toBe(ipKey('2001:db8:1:3::1'))
+    expect(ipKey('::ffff:203.0.113.7')).toBe('203.0.113.7')
+    expect(ipKey('203.0.113.7')).toBe('203.0.113.7')
+    expect(ipKey('pas-une-ip')).toBe('pas-une-ip')
   })
 })
 

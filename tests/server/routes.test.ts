@@ -372,6 +372,6 @@ describe('application', () => {
     await call(demo, 'POST', '/api/relay', {
       body: { projectId: id, operation: 'GET /api/v2/pokemon/{id}/', pathParams: { id: '1' } },
     })
-    expect(fakeRelay.mock.calls[0]![1]).toEqual({ blockPrivate: true, allowHosts: ['pokeapi.co'] })
+    expect(fakeRelay.mock.calls[0]![1]).toEqual({ blockPrivate: true, allowHosts: ['pokeapi.co'], maxBytes: 1024 * 1024 })
   })
 })

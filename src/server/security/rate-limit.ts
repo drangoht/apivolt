@@ -1,5 +1,6 @@
 import type { Context, MiddlewareHandler } from 'hono'
 import { getConnInfo } from '@hono/node-server/conninfo'
+import ipaddr from 'ipaddr.js'
 
 export type RateLimitOptions = {
   windowMs: number
@@ -12,7 +13,7 @@ export type RateLimitOptions = {
   now?: () => number
 }
 
-export type RateLimiter = MiddlewareHandler & { size: () => number }
+export type RateLimiter = MiddlewareHandler & { size: () => number; sweeps: () => number }
 
 type Entry = { count: number; resetAt: number }
 
@@ -29,13 +30,16 @@ export function rateLimit(opts: RateLimitOptions): RateLimiter {
   const entries = new Map<string, Entry>()
   let lastSweep = now()
 
+  let sweeps = 0
   function sweep(t: number): void {
     for (const [key, entry] of entries) if (entry.resetAt <= t) entries.delete(key)
     lastSweep = t
+    sweeps++
   }
 
   const middleware: MiddlewareHandler = async (c, next) => {
     const t = now()
+    // Purge complète au plus une fois par fenêtre (jamais O(n) à chaque requête, même table pleine).
     if (t - lastSweep >= opts.windowMs) sweep(t)
     const key = opts.keyOf(c)
     let entry = entries.get(key)
@@ -44,8 +48,7 @@ export function rateLimit(opts: RateLimitOptions): RateLimiter {
       entry = undefined
     }
     if (!entry) {
-      if (entries.size >= maxKeys) sweep(t)
-      // Ordre d'insertion de la Map = ancienneté : la première clé est la plus ancienne.
+      // Table pleine : la clé la plus ancienne sort (ordre d'insertion de la Map = ancienneté).
       while (entries.size >= maxKeys) {
         const oldest = entries.keys().next().value
         if (oldest === undefined) break
@@ -61,22 +64,55 @@ export function rateLimit(opts: RateLimitOptions): RateLimiter {
     }
     await next()
   }
-  return Object.assign(middleware, { size: () => entries.size })
+  return Object.assign(middleware, { size: () => entries.size, sweeps: () => sweeps })
+}
+
+/**
+ * Plafond global d'appels simultanés : au-delà de `max` en cours, réponse 503 `{ error }` immédiate avec
+ * `Retry-After` (aucune file d'attente). La place est rendue à la fin de la requête, même en cas d'erreur.
+ */
+export function concurrencyLimit(opts: { max: number; retryAfterSec: number }): MiddlewareHandler {
+  let inFlight = 0
+  return async (c, next) => {
+    if (inFlight >= opts.max) {
+      c.header('Retry-After', String(opts.retryAfterSec))
+      return c.json({ error: 'Démo très sollicitée : réessayez dans quelques secondes.' }, 503)
+    }
+    inFlight++
+    try {
+      await next()
+    } finally {
+      inFlight--
+    }
+  }
 }
 
 const MAX_IP_LENGTH = 64
 
 /**
- * IP du client : `X-Real-IP` (posé par nginx) seulement si le serveur est derrière le proxy (`APIVOLT_TRUST_PROXY=1`),
- * sinon l'adresse de la socket. Sans socket (tests via `app.request`), une clé commune.
+ * Clé de comptage d'une adresse : une IPv6 compte pour son préfixe /64 (un abonné reçoit souvent un /64 entier, qui
+ * donnerait sinon une infinité de compteurs), une IPv4 mappée (`::ffff:a.b.c.d`) comme l'IPv4. Autre texte : tel quel.
+ */
+export function ipKey(address: string): string {
+  if (!ipaddr.isValid(address)) return address
+  const ip = ipaddr.process(address)
+  if (ip.kind() === 'ipv4') return ip.toString()
+  const parts = (ip as ipaddr.IPv6).parts.slice(0, 4)
+  return `${parts.map((p) => p.toString(16)).join(':')}::/64`
+}
+
+/**
+ * IP du client (clé de `ipKey`) : `X-Real-IP` (posé par nginx) seulement si le serveur est derrière le proxy
+ * (`APIVOLT_TRUST_PROXY=1`), sinon l'adresse de la socket. Sans socket (tests via `app.request`), une clé commune.
  */
 export function clientIp(c: Context, trustProxy: boolean): string {
   if (trustProxy) {
     const real = c.req.header('x-real-ip')?.trim()
-    if (real && real.length <= MAX_IP_LENGTH) return real
+    if (real && real.length <= MAX_IP_LENGTH) return ipKey(real)
   }
   try {
-    return getConnInfo(c).remote.address ?? 'inconnue'
+    const address = getConnInfo(c).remote.address
+    return address ? ipKey(address) : 'inconnue'
   } catch {
     return 'inconnue'
   }

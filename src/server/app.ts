@@ -1,5 +1,5 @@
 import { serveStatic } from '@hono/node-server/serve-static'
-import { Hono } from 'hono'
+import { Hono, type Context } from 'hono'
 import { demoHostGuard, demoProjectRoutes, demoSecurityHeaders } from './demo/demo-mode.js'
 import { createLlmClient, type LlmCaller } from './llm/client.js'
 import { createDocsFetcher, type FetchPage } from './llm/crawl.js'
@@ -11,7 +11,12 @@ import { llmRoutes } from './routes/llm.js'
 import { projectRoutes } from './routes/projects.js'
 import { relayRoutes } from './routes/relay.js'
 import { localGuard } from './security/local-guard.js'
-import { clientIp, rateLimit } from './security/rate-limit.js'
+import { clientIp, concurrencyLimit, rateLimit } from './security/rate-limit.js'
+
+/** Mode démo : appels de relais par minute et par IP, appels simultanés au total, taille maximale d'une réponse. */
+export const DEMO_RELAY_PER_MINUTE = 20
+export const DEMO_RELAY_CONCURRENCY = 8
+export const DEMO_RELAY_MAX_BYTES = 1024 * 1024
 
 /** Dépendances injectables (tests) et emplacement du client compilé. */
 export type AppDeps = {
@@ -51,8 +56,13 @@ export function createApp(options: ServerOptions, deps: AppDeps = {}): Hono {
     app.use('*', demoSecurityHeaders())
     app.use('*', demoHostGuard(options.publicHost))
     const trustProxy = options.trustProxy ?? false
-    app.use('/api/*', rateLimit({ windowMs: 60_000, max: 60, keyOf: (c) => clientIp(c, trustProxy) }))
-    fetchOptions = { blockPrivate: true, allowHosts: demo.allowHosts }
+    const keyOf = (c: Context) => clientIp(c, trustProxy)
+    app.use('/api/*', rateLimit({ windowMs: 60_000, max: 60, keyOf }))
+    // Relais : limite par IP plus stricte, puis plafond global d'appels simultanés (503 immédiat, aucune file) et
+    // réponses bornées à 1 Mo, pour que la démo ne tire pas des centaines de Mo par minute sur les API cibles.
+    app.use('/api/relay', rateLimit({ windowMs: 60_000, max: DEMO_RELAY_PER_MINUTE, keyOf }))
+    app.use('/api/relay', concurrencyLimit({ max: DEMO_RELAY_CONCURRENCY, retryAfterSec: 5 }))
+    fetchOptions = { blockPrivate: true, allowHosts: demo.allowHosts, maxBytes: DEMO_RELAY_MAX_BYTES }
     allowOperation = (projectId, operation) => demo.operations.get(projectId)?.has(operation) ?? false
   }
 
