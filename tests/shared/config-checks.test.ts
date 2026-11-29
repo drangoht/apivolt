@@ -61,6 +61,17 @@ describe('checkConfigConsistency', () => {
     expect(checkConfigConsistency(c, spec)).toHaveLength(2)
   })
 
+  it('page liste ou détail liée à une opération non GET (appelée à l’affichage)', () => {
+    const c = base()
+    c.pages[0] = { ...(c.pages[0] as Extract<ApivoltConfig['pages'][number], { type: 'list' }>), operation: 'POST /items' }
+    c.pages[1] = { id: 'item', type: 'detail', operation: 'DELETE /items/{id}', sections: [] }
+    const problems = checkConfigConsistency(c, spec)
+    expect(problems).toEqual([
+      expect.stringMatching(/page "items" : .*GET/),
+      expect.stringMatching(/page "item" : .*GET/),
+    ])
+  })
+
   it('page de rowLink inexistante', () => {
     const c = base()
     ;(c.pages[0] as { rowLink: { page: string } }).rowLink.page = 'ghost'

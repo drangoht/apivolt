@@ -1,5 +1,5 @@
 import type { ApivoltConfig } from './config-schema.js'
-import { listOperations, type OpenApiDoc } from './operations.js'
+import { isReadOperation, listOperations, type OpenApiDoc } from './operations.js'
 
 export { listOperations }
 export type { OpenApiDoc }
@@ -52,6 +52,10 @@ export function checkConfigConsistency(config: ApivoltConfig, spec: OpenApiDoc):
   for (const page of config.pages) {
     if (!operations.has(page.operation)) {
       problems.push(`page "${page.id}" : opération "${page.operation}" absente de la spec`)
+    }
+    // Une page liste ou détail appelle son opération dès l'affichage : jamais d'écriture déclenchée par une visite.
+    if ((page.type === 'list' || page.type === 'detail') && !isReadOperation(page.operation)) {
+      problems.push(`page "${page.id}" : une page ${page.type === 'list' ? 'liste' : 'détail'} doit utiliser une opération GET`)
     }
     if (page.type === 'action' && page.operation.startsWith('DELETE ') && !page.confirm) {
       problems.push(`page "${page.id}" : une action DELETE doit avoir confirm: true`)

@@ -23,3 +23,8 @@ export function listOperations(spec: OpenApiDoc): OperationEntry[] {
   }
   return entries
 }
+
+/** Opération en lecture (`GET …`) : seule forme qu'une page liste ou détail, appelée à l'affichage, peut utiliser. */
+export function isReadOperation(operation: string): boolean {
+  return operation.startsWith('GET ')
+}

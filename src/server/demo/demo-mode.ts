@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { Hono, type MiddlewareHandler } from 'hono'
 import { z } from 'zod'
 import { checkConfigConsistency } from '../../shared/config-checks.js'
+import { isReadOperation } from '../../shared/operations.js'
 import { parseConfig, type ApivoltConfig } from '../../shared/config-schema.js'
 import { sensitiveChanges } from '../projects/sensitive.js'
 import { ProjectStore, type Project } from '../projects/store.js'
@@ -128,7 +129,9 @@ export async function loadDemo(dir: string, log: DemoLog = (line) => console.war
     hosts.add(new URL(project.config.api.baseUrl).hostname.toLowerCase())
     const list = await readRetouches(dir, project, (line) => log(redact(line)))
     retouches.set(project.id, list)
-    operations.set(project.id, new Set([project.config, ...list.map((r) => r.config)].flatMap((c) => c.pages.map((p) => p.operation))))
+    // Démo en lecture seule : le relais ne s'ouvre qu'aux opérations GET affichées (config de base et retouches).
+    const shown = [project.config, ...list.map((r) => r.config)].flatMap((c) => c.pages.map((p) => p.operation))
+    operations.set(project.id, new Set(shown.filter(isReadOperation)))
   }
   return { allowHosts: [...hosts].sort(), retouches, operations }
 }

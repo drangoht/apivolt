@@ -120,6 +120,18 @@ describe('loadDemo', () => {
     expect(demo.allowHosts).toEqual(['api.thecatapi.com'])
   })
 
+  it('opérations permises : GET seulement (une page action POST de la démo n’ouvre pas le relais)', async () => {
+    await cp(path.join(DEMO_DIR, 'catapi'), path.join(tmp, 'catapi'), { recursive: true })
+    const base = (await readJson(path.join(tmp, 'catapi', 'apivolt.json'))) as ApivoltConfig
+    const spec = (await readJson(path.join(tmp, 'catapi', 'openapi.json'))) as OpenApiDoc
+    const post = Object.keys(spec.paths).find((p) => spec.paths[p]?.post)
+    expect(post).toBeDefined()
+    const action = { id: 'vote', type: 'action', operation: `POST ${post}`, label: 'Voter', confirm: false }
+    await writeFile(path.join(tmp, 'catapi', 'apivolt.json'), JSON.stringify({ ...base, pages: [...base.pages, action] }))
+    const demo = await loadDemo(tmp, vi.fn())
+    expect(demo.operations.get('catapi')).toEqual(new Set(['GET /images/search']))
+  })
+
   it('retouches.json absent : liste vide ; projet cassé : écarté (pas d’hôte autorisé)', async () => {
     await cp(path.join(DEMO_DIR, 'catapi'), path.join(tmp, 'catapi'), { recursive: true })
     await rm(path.join(tmp, 'catapi', 'retouches.json'))
@@ -236,6 +248,15 @@ describe('application en mode démo', () => {
     })
     expect(res.status).toBe(403)
     expect(await res.json()).toEqual({ error: expect.any(String) })
+    expect(fakeRelay).not.toHaveBeenCalled()
+  })
+
+  it('relais : opération non GET refusée même si elle figure dans la démo (403 sans appel)', async () => {
+    const operations = new Map([['catapi', new Set(['GET /images/search', 'DELETE /images/{image_id}'])]])
+    const res = await call(makeDemo({ demo: { ...demo, operations } }), 'POST', '/api/relay', {
+      body: { projectId: 'catapi', operation: 'DELETE /images/{image_id}', pathParams: { image_id: 'x' } },
+    })
+    expect(res.status).toBe(403)
     expect(fakeRelay).not.toHaveBeenCalled()
   })
 

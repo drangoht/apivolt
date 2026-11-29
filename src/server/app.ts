@@ -12,6 +12,7 @@ import { projectRoutes } from './routes/projects.js'
 import { relayRoutes } from './routes/relay.js'
 import { localGuard } from './security/local-guard.js'
 import { clientIp, concurrencyLimit, rateLimit } from './security/rate-limit.js'
+import { isReadOperation } from '../shared/operations.js'
 
 /** Mode démo : appels de relais par minute et par IP, appels simultanés au total, taille maximale d'une réponse. */
 export const DEMO_RELAY_PER_MINUTE = 20
@@ -63,7 +64,8 @@ export function createApp(options: ServerOptions, deps: AppDeps = {}): Hono {
     app.use('/api/relay', rateLimit({ windowMs: 60_000, max: DEMO_RELAY_PER_MINUTE, keyOf }))
     app.use('/api/relay', concurrencyLimit({ max: DEMO_RELAY_CONCURRENCY, retryAfterSec: 5 }))
     fetchOptions = { blockPrivate: true, allowHosts: demo.allowHosts, maxBytes: DEMO_RELAY_MAX_BYTES }
-    allowOperation = (projectId, operation) => demo.operations.get(projectId)?.has(operation) ?? false
+    allowOperation = (projectId, operation) =>
+      isReadOperation(operation) && (demo.operations.get(projectId)?.has(operation) ?? false)
   }
 
   app.get('/api/health', (c) => c.json({ ok: true }))

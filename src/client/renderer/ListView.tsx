@@ -2,6 +2,7 @@ import { useState, type KeyboardEvent, type MouseEvent } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import type { ListPage } from '../../shared/config-schema.js'
 import { evaluateAll, evaluatePath } from '../../shared/json-path.js'
+import { isReadOperation } from '../../shared/operations.js'
 import { useOperation } from '../api.js'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../components/ui/table.js'
 import { useProjectContext } from '../project-context.js'
@@ -11,6 +12,7 @@ import { OperationResult } from './OperationResult.js'
 import { Pagination } from './Pagination.js'
 import { paginationLinks, paginationQuery, withCursor } from './pagination-state.js'
 import { paramValue, readPathParams } from './params.js'
+import { WriteOperationRefused } from './WriteOperationRefused.js'
 import { sortRows } from './sort-rows.js'
 
 /** Lignes désignées par `items` : `$.results` (un tableau) ou `$.results[*]` (ses éléments). */
@@ -32,6 +34,12 @@ function rowHref(projectId: string, rowLink: NonNullable<ListPage['rowLink']>, r
 }
 
 export function ListView({ page }: { page: ListPage }) {
+  // Appelée dès l'affichage : jamais une écriture, même si la config le demande.
+  if (!isReadOperation(page.operation)) return <WriteOperationRefused operation={page.operation} />
+  return <ListContent page={page} />
+}
+
+function ListContent({ page }: { page: ListPage }) {
   const { projectId, config, credential } = useProjectContext()
   const [searchParams, setSearchParams] = useSearchParams()
   const navigate = useNavigate()
